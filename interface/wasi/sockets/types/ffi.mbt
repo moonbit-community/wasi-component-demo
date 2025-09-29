@@ -31,10 +31,248 @@ fn wasmImportMethodTcpSocketBind(
 fn wasmImportAsyncMethodTcpSocketConnect(p0 : Int, p1 : Int) -> Int = "wasi:sockets/types@0.3.0-rc-2025-09-16" "[async-lower][async method]tcp-socket.connect"
 
 ///|
+fn wasmImportTcpSocketstreamNew() -> UInt64 = "wasi:sockets/types@0.3.0-rc-2025-09-16" "[stream-new-0][method]tcp-socket.listen"
+
+///|
+fn wasmImportTcpSocketstreamRead(
+  handle : Int,
+  buffer_ptr : Int,
+  length : Int,
+) -> Int = "wasi:sockets/types@0.3.0-rc-2025-09-16" "[async-lower][stream-read-0][method]tcp-socket.listen"
+
+///|
+fn wasmImportTcpSocketstreamWrite(
+  handle : Int,
+  buffer_ptr : Int,
+  length : Int,
+) -> Int = "wasi:sockets/types@0.3.0-rc-2025-09-16" "[async-lower][stream-write-0][method]tcp-socket.listen"
+
+///|
+fn wasmImportTcpSocketstreamCancelRead(handle : Int) -> Int = "wasi:sockets/types@0.3.0-rc-2025-09-16" "[stream-cancel-read-0][method]tcp-socket.listen"
+
+///|
+fn wasmImportTcpSocketstreamCancelWrite(handle : Int) -> Int = "wasi:sockets/types@0.3.0-rc-2025-09-16" "[stream-cancel-write-0][method]tcp-socket.listen"
+
+///|
+fn wasmImportTcpSocketstreamDropReadable(handle : Int) = "wasi:sockets/types@0.3.0-rc-2025-09-16" "[stream-drop-readable-0][method]tcp-socket.listen"
+
+///|
+fn wasmImportTcpSocketstreamDropWritable(handle : Int) = "wasi:sockets/types@0.3.0-rc-2025-09-16" "[stream-drop-writable-0][method]tcp-socket.listen"
+
+///|
+fn wasmTcpSocketstreamDeallocate(ptr : Int) -> Unit {
+  let _ = ptr
+
+}
+
+///|
+fn wasmTcpSocketstreamMalloc(length : Int) -> Int {
+  let ptr = @ffi.malloc(4 * length)
+  ptr
+}
+
+///|
+fn ffi_stream_reader_tcp_socket_stream_table() -> @ffi.StreamVTable[TcpSocket] {
+  @ffi.StreamVTable::new(
+    wasmImportTcpSocketstreamNew, wasmImportTcpSocketstreamRead, wasmImportTcpSocketstreamWrite,
+    wasmImportTcpSocketstreamCancelRead, wasmImportTcpSocketstreamCancelWrite, wasmImportTcpSocketstreamDropReadable,
+    wasmImportTcpSocketstreamDropWritable, wasmTcpSocketstreamMalloc, wasmTcpSocketstreamDeallocate,
+    wasmTcpSocketstreamListLift, wasmTcpSocketstreamListLower,
+  )
+}
+
+///|
+fn wasmTcpSocketstreamLift(ptr : Int) -> TcpSocket {
+  TcpSocket::TcpSocket(@ffi.load32(ptr + 0))
+}
+
+///|
+fn wasmTcpSocketstreamListLift(
+  ptr : Int,
+  length : Int,
+) -> FixedArray[TcpSocket] {
+  FixedArray::makei(length, index => {
+    let ptr = ptr + index * 4
+    wasmTcpSocketstreamLift(ptr)
+  })
+}
+
+///|
+fn wasmTcpSocketstreamLower(value : TcpSocket, ptr : Int) -> Unit {
+  let TcpSocket(handle) = value
+  @ffi.store32(ptr + 0, handle)
+}
+
+///|
+fn wasmTcpSocketstreamListLower(value : FixedArray[TcpSocket]) -> Int {
+  let address = @ffi.malloc(value.length() * 4)
+  for index = 0; index < value.length(); index = index + 1 {
+    let ptr = address + index * 4
+    let value = value[index]
+    wasmTcpSocketstreamLower(value, ptr)
+  }
+  address
+}
+
+///|
+pub let static_ffi_stream_reader_tcp_socket_stream_table : @ffi.StreamVTable[
+  TcpSocket,
+] = ffi_stream_reader_tcp_socket_stream_table()
+
+///|
 fn wasmImportMethodTcpSocketListen(p0 : Int, p1 : Int) = "wasi:sockets/types@0.3.0-rc-2025-09-16" "[method]tcp-socket.listen"
 
 ///|
+fn wasmImportBytestreamNew() -> UInt64 = "wasi:sockets/types@0.3.0-rc-2025-09-16" "[stream-new-0][async method]tcp-socket.send"
+
+///|
+fn wasmImportBytestreamRead(
+  handle : Int,
+  buffer_ptr : Int,
+  length : Int,
+) -> Int = "wasi:sockets/types@0.3.0-rc-2025-09-16" "[async-lower][stream-read-0][async method]tcp-socket.send"
+
+///|
+fn wasmImportBytestreamWrite(
+  handle : Int,
+  buffer_ptr : Int,
+  length : Int,
+) -> Int = "wasi:sockets/types@0.3.0-rc-2025-09-16" "[async-lower][stream-write-0][async method]tcp-socket.send"
+
+///|
+fn wasmImportBytestreamCancelRead(handle : Int) -> Int = "wasi:sockets/types@0.3.0-rc-2025-09-16" "[stream-cancel-read-0][async method]tcp-socket.send"
+
+///|
+fn wasmImportBytestreamCancelWrite(handle : Int) -> Int = "wasi:sockets/types@0.3.0-rc-2025-09-16" "[stream-cancel-write-0][async method]tcp-socket.send"
+
+///|
+fn wasmImportBytestreamDropReadable(handle : Int) = "wasi:sockets/types@0.3.0-rc-2025-09-16" "[stream-drop-readable-0][async method]tcp-socket.send"
+
+///|
+fn wasmImportBytestreamDropWritable(handle : Int) = "wasi:sockets/types@0.3.0-rc-2025-09-16" "[stream-drop-writable-0][async method]tcp-socket.send"
+
+///|
+fn wasmBytestreamDeallocate(ptr : Int) -> Unit {
+  let _ = ptr
+
+}
+
+///|
+fn wasmBytestreamMalloc(length : Int) -> Int {
+  let ptr = @ffi.malloc(1 * length)
+  ptr
+}
+
+///|
+fn ffi_stream_reader_byte_stream_table() -> @ffi.StreamVTable[Byte] {
+  @ffi.StreamVTable::new(
+    wasmImportBytestreamNew, wasmImportBytestreamRead, wasmImportBytestreamWrite,
+    wasmImportBytestreamCancelRead, wasmImportBytestreamCancelWrite, wasmImportBytestreamDropReadable,
+    wasmImportBytestreamDropWritable, wasmBytestreamMalloc, wasmBytestreamDeallocate,
+    wasmBytestreamListLift, wasmBytestreamListLower,
+  )
+}
+
+///|
+fn wasmBytestreamListLift(ptr : Int, length : Int) -> FixedArray[Byte] {
+  @ffi.ptr2bytes(ptr, length)
+}
+
+///|
+fn wasmBytestreamListLower(value : FixedArray[Byte]) -> Int {
+  @ffi.bytes2ptr(value)
+}
+
+///|
+pub let static_ffi_stream_reader_byte_stream_table : @ffi.StreamVTable[Byte] = ffi_stream_reader_byte_stream_table()
+
+///|
 fn wasmImportAsyncMethodTcpSocketSend(p0 : Int, p1 : Int, p2 : Int) -> Int = "wasi:sockets/types@0.3.0-rc-2025-09-16" "[async-lower][async method]tcp-socket.send"
+
+///|
+fn wasmImportResultUnitErrorCodefutureNew() -> UInt64 = "wasi:sockets/types@0.3.0-rc-2025-09-16" "[future-new-1][method]tcp-socket.receive"
+
+///|
+fn wasmImportResultUnitErrorCodefutureRead(
+  handle : Int,
+  buffer_ptr : Int,
+) -> Int = "wasi:sockets/types@0.3.0-rc-2025-09-16" "[async-lower][future-read-1][method]tcp-socket.receive"
+
+///|
+fn wasmImportResultUnitErrorCodefutureWrite(
+  handle : Int,
+  buffer_ptr : Int,
+) -> Int = "wasi:sockets/types@0.3.0-rc-2025-09-16" "[async-lower][future-write-1][method]tcp-socket.receive"
+
+///|
+fn wasmImportResultUnitErrorCodefutureCancelRead(handle : Int) -> Int = "wasi:sockets/types@0.3.0-rc-2025-09-16" "[future-cancel-read-1][method]tcp-socket.receive"
+
+///|
+fn wasmImportResultUnitErrorCodefutureCancelWrite(handle : Int) -> Int = "wasi:sockets/types@0.3.0-rc-2025-09-16" "[future-cancel-write-1][method]tcp-socket.receive"
+
+///|
+fn wasmImportResultUnitErrorCodefutureDropReadable(handle : Int) = "wasi:sockets/types@0.3.0-rc-2025-09-16" "[future-drop-readable-1][method]tcp-socket.receive"
+
+///|
+fn wasmImportResultUnitErrorCodefutureDropWritable(handle : Int) = "wasi:sockets/types@0.3.0-rc-2025-09-16" "[future-drop-writable-1][method]tcp-socket.receive"
+
+///|
+fn wasmResultUnitErrorCodefutureDeallocate(ptr : Int) -> Unit {
+  let _ = ptr
+
+}
+
+///|
+fn wasmResultUnitErrorCodefutureMalloc(length : Int) -> Int {
+  let ptr = @ffi.malloc(2 * length)
+  ptr
+}
+
+///|
+fn ffi_future_reader_result_unit_error_code_future_table() -> @ffi.FutureVTable[
+  Result[Unit, ErrorCode],
+] {
+  @ffi.FutureVTable::new(
+    wasmImportResultUnitErrorCodefutureNew, wasmImportResultUnitErrorCodefutureRead,
+    wasmImportResultUnitErrorCodefutureWrite, wasmImportResultUnitErrorCodefutureCancelRead,
+    wasmImportResultUnitErrorCodefutureCancelWrite, wasmImportResultUnitErrorCodefutureDropReadable,
+    wasmImportResultUnitErrorCodefutureDropWritable, wasmResultUnitErrorCodefutureMalloc,
+    wasmResultUnitErrorCodefutureDeallocate, wasmResultUnitErrorCodefutureLift, wasmResultUnitErrorCodefutureLower,
+  )
+}
+
+///|
+fn wasmResultUnitErrorCodefutureLift(ptr : Int) -> Result[Unit, ErrorCode] {
+  let lifted = match @ffi.load8_u(ptr + 0) {
+    0 => Result::Ok(())
+    1 => Result::Err(ErrorCode::from(@ffi.load8_u(ptr + 1)))
+    _ => panic()
+  }
+  lifted
+}
+
+///|
+fn wasmResultUnitErrorCodefutureLower(
+  value : Result[Unit, ErrorCode],
+  ptr : Int,
+) -> Unit {
+  match value {
+    Ok(_payload) => {
+      @ffi.store8(ptr + 0, 0)
+      ()
+    }
+    Err(payload2) => {
+      @ffi.store8(ptr + 0, 1)
+      @ffi.store8(ptr + 1, payload2.ordinal())
+      ()
+    }
+  }
+}
+
+///|
+pub let static_ffi_future_reader_result_unit_error_code_future_table : @ffi.FutureVTable[
+  Result[Unit, ErrorCode],
+] = ffi_future_reader_result_unit_error_code_future_table()
 
 ///|
 fn wasmImportMethodTcpSocketReceive(p0 : Int, p1 : Int) = "wasi:sockets/types@0.3.0-rc-2025-09-16" "[method]tcp-socket.receive"

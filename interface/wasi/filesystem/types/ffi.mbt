@@ -4,6 +4,155 @@
 fn wasmImportResourceDropDescriptor(resource : Int) = "wasi:filesystem/types@0.3.0-rc-2025-09-16" "[resource-drop]descriptor"
 
 ///|
+fn wasmImportBytestreamNew() -> UInt64 = "wasi:filesystem/types@0.3.0-rc-2025-09-16" "[stream-new-0][method]descriptor.read-via-stream"
+
+///|
+fn wasmImportBytestreamRead(
+  handle : Int,
+  buffer_ptr : Int,
+  length : Int,
+) -> Int = "wasi:filesystem/types@0.3.0-rc-2025-09-16" "[async-lower][stream-read-0][method]descriptor.read-via-stream"
+
+///|
+fn wasmImportBytestreamWrite(
+  handle : Int,
+  buffer_ptr : Int,
+  length : Int,
+) -> Int = "wasi:filesystem/types@0.3.0-rc-2025-09-16" "[async-lower][stream-write-0][method]descriptor.read-via-stream"
+
+///|
+fn wasmImportBytestreamCancelRead(handle : Int) -> Int = "wasi:filesystem/types@0.3.0-rc-2025-09-16" "[stream-cancel-read-0][method]descriptor.read-via-stream"
+
+///|
+fn wasmImportBytestreamCancelWrite(handle : Int) -> Int = "wasi:filesystem/types@0.3.0-rc-2025-09-16" "[stream-cancel-write-0][method]descriptor.read-via-stream"
+
+///|
+fn wasmImportBytestreamDropReadable(handle : Int) = "wasi:filesystem/types@0.3.0-rc-2025-09-16" "[stream-drop-readable-0][method]descriptor.read-via-stream"
+
+///|
+fn wasmImportBytestreamDropWritable(handle : Int) = "wasi:filesystem/types@0.3.0-rc-2025-09-16" "[stream-drop-writable-0][method]descriptor.read-via-stream"
+
+///|
+fn wasmBytestreamDeallocate(ptr : Int) -> Unit {
+  let _ = ptr
+
+}
+
+///|
+fn wasmBytestreamMalloc(length : Int) -> Int {
+  let ptr = @ffi.malloc(1 * length)
+  ptr
+}
+
+///|
+fn ffi_stream_reader_byte_stream_table() -> @ffi.StreamVTable[Byte] {
+  @ffi.StreamVTable::new(
+    wasmImportBytestreamNew, wasmImportBytestreamRead, wasmImportBytestreamWrite,
+    wasmImportBytestreamCancelRead, wasmImportBytestreamCancelWrite, wasmImportBytestreamDropReadable,
+    wasmImportBytestreamDropWritable, wasmBytestreamMalloc, wasmBytestreamDeallocate,
+    wasmBytestreamListLift, wasmBytestreamListLower,
+  )
+}
+
+///|
+fn wasmBytestreamListLift(ptr : Int, length : Int) -> FixedArray[Byte] {
+  @ffi.ptr2bytes(ptr, length)
+}
+
+///|
+fn wasmBytestreamListLower(value : FixedArray[Byte]) -> Int {
+  @ffi.bytes2ptr(value)
+}
+
+///|
+pub let static_ffi_stream_reader_byte_stream_table : @ffi.StreamVTable[Byte] = ffi_stream_reader_byte_stream_table()
+
+///|
+fn wasmImportResultUnitErrorCodefutureNew() -> UInt64 = "wasi:filesystem/types@0.3.0-rc-2025-09-16" "[future-new-1][method]descriptor.read-via-stream"
+
+///|
+fn wasmImportResultUnitErrorCodefutureRead(
+  handle : Int,
+  buffer_ptr : Int,
+) -> Int = "wasi:filesystem/types@0.3.0-rc-2025-09-16" "[async-lower][future-read-1][method]descriptor.read-via-stream"
+
+///|
+fn wasmImportResultUnitErrorCodefutureWrite(
+  handle : Int,
+  buffer_ptr : Int,
+) -> Int = "wasi:filesystem/types@0.3.0-rc-2025-09-16" "[async-lower][future-write-1][method]descriptor.read-via-stream"
+
+///|
+fn wasmImportResultUnitErrorCodefutureCancelRead(handle : Int) -> Int = "wasi:filesystem/types@0.3.0-rc-2025-09-16" "[future-cancel-read-1][method]descriptor.read-via-stream"
+
+///|
+fn wasmImportResultUnitErrorCodefutureCancelWrite(handle : Int) -> Int = "wasi:filesystem/types@0.3.0-rc-2025-09-16" "[future-cancel-write-1][method]descriptor.read-via-stream"
+
+///|
+fn wasmImportResultUnitErrorCodefutureDropReadable(handle : Int) = "wasi:filesystem/types@0.3.0-rc-2025-09-16" "[future-drop-readable-1][method]descriptor.read-via-stream"
+
+///|
+fn wasmImportResultUnitErrorCodefutureDropWritable(handle : Int) = "wasi:filesystem/types@0.3.0-rc-2025-09-16" "[future-drop-writable-1][method]descriptor.read-via-stream"
+
+///|
+fn wasmResultUnitErrorCodefutureDeallocate(ptr : Int) -> Unit {
+  let _ = ptr
+
+}
+
+///|
+fn wasmResultUnitErrorCodefutureMalloc(length : Int) -> Int {
+  let ptr = @ffi.malloc(2 * length)
+  ptr
+}
+
+///|
+fn ffi_future_reader_result_unit_error_code_future_table() -> @ffi.FutureVTable[
+  Result[Unit, ErrorCode],
+] {
+  @ffi.FutureVTable::new(
+    wasmImportResultUnitErrorCodefutureNew, wasmImportResultUnitErrorCodefutureRead,
+    wasmImportResultUnitErrorCodefutureWrite, wasmImportResultUnitErrorCodefutureCancelRead,
+    wasmImportResultUnitErrorCodefutureCancelWrite, wasmImportResultUnitErrorCodefutureDropReadable,
+    wasmImportResultUnitErrorCodefutureDropWritable, wasmResultUnitErrorCodefutureMalloc,
+    wasmResultUnitErrorCodefutureDeallocate, wasmResultUnitErrorCodefutureLift, wasmResultUnitErrorCodefutureLower,
+  )
+}
+
+///|
+fn wasmResultUnitErrorCodefutureLift(ptr : Int) -> Result[Unit, ErrorCode] {
+  let lifted = match @ffi.load8_u(ptr + 0) {
+    0 => Result::Ok(())
+    1 => Result::Err(ErrorCode::from(@ffi.load8_u(ptr + 1)))
+    _ => panic()
+  }
+  lifted
+}
+
+///|
+fn wasmResultUnitErrorCodefutureLower(
+  value : Result[Unit, ErrorCode],
+  ptr : Int,
+) -> Unit {
+  match value {
+    Ok(_payload) => {
+      @ffi.store8(ptr + 0, 0)
+      ()
+    }
+    Err(payload2) => {
+      @ffi.store8(ptr + 0, 1)
+      @ffi.store8(ptr + 1, payload2.ordinal())
+      ()
+    }
+  }
+}
+
+///|
+pub let static_ffi_future_reader_result_unit_error_code_future_table : @ffi.FutureVTable[
+  Result[Unit, ErrorCode],
+] = ffi_future_reader_result_unit_error_code_future_table()
+
+///|
 fn wasmImportMethodDescriptorReadViaStream(p0 : Int, p1 : Int64, p2 : Int) = "wasi:filesystem/types@0.3.0-rc-2025-09-16" "[method]descriptor.read-via-stream"
 
 ///|
@@ -48,6 +197,102 @@ fn wasmImportAsyncMethodDescriptorSetSize(
 
 ///|
 fn wasmImportAsyncMethodDescriptorSetTimes(p0 : Int, p1 : Int) -> Int = "wasi:filesystem/types@0.3.0-rc-2025-09-16" "[async-lower][async method]descriptor.set-times"
+
+///|
+fn wasmImportDirectoryEntrystreamNew() -> UInt64 = "wasi:filesystem/types@0.3.0-rc-2025-09-16" "[stream-new-0][async method]descriptor.read-directory"
+
+///|
+fn wasmImportDirectoryEntrystreamRead(
+  handle : Int,
+  buffer_ptr : Int,
+  length : Int,
+) -> Int = "wasi:filesystem/types@0.3.0-rc-2025-09-16" "[async-lower][stream-read-0][async method]descriptor.read-directory"
+
+///|
+fn wasmImportDirectoryEntrystreamWrite(
+  handle : Int,
+  buffer_ptr : Int,
+  length : Int,
+) -> Int = "wasi:filesystem/types@0.3.0-rc-2025-09-16" "[async-lower][stream-write-0][async method]descriptor.read-directory"
+
+///|
+fn wasmImportDirectoryEntrystreamCancelRead(handle : Int) -> Int = "wasi:filesystem/types@0.3.0-rc-2025-09-16" "[stream-cancel-read-0][async method]descriptor.read-directory"
+
+///|
+fn wasmImportDirectoryEntrystreamCancelWrite(handle : Int) -> Int = "wasi:filesystem/types@0.3.0-rc-2025-09-16" "[stream-cancel-write-0][async method]descriptor.read-directory"
+
+///|
+fn wasmImportDirectoryEntrystreamDropReadable(handle : Int) = "wasi:filesystem/types@0.3.0-rc-2025-09-16" "[stream-drop-readable-0][async method]descriptor.read-directory"
+
+///|
+fn wasmImportDirectoryEntrystreamDropWritable(handle : Int) = "wasi:filesystem/types@0.3.0-rc-2025-09-16" "[stream-drop-writable-0][async method]descriptor.read-directory"
+
+///|
+fn wasmDirectoryEntrystreamDeallocate(ptr : Int) -> Unit {
+  @ffi.free(@ffi.load32(ptr + 4))
+}
+
+///|
+fn wasmDirectoryEntrystreamMalloc(length : Int) -> Int {
+  let ptr = @ffi.malloc(12 * length)
+  ptr
+}
+
+///|
+fn ffi_stream_reader_directory_entry_stream_table() -> @ffi.StreamVTable[
+  DirectoryEntry,
+] {
+  @ffi.StreamVTable::new(
+    wasmImportDirectoryEntrystreamNew, wasmImportDirectoryEntrystreamRead, wasmImportDirectoryEntrystreamWrite,
+    wasmImportDirectoryEntrystreamCancelRead, wasmImportDirectoryEntrystreamCancelWrite,
+    wasmImportDirectoryEntrystreamDropReadable, wasmImportDirectoryEntrystreamDropWritable,
+    wasmDirectoryEntrystreamMalloc, wasmDirectoryEntrystreamDeallocate, wasmDirectoryEntrystreamListLift,
+    wasmDirectoryEntrystreamListLower,
+  )
+}
+
+///|
+fn wasmDirectoryEntrystreamLift(ptr : Int) -> DirectoryEntry {
+  let result = @ffi.ptr2str(@ffi.load32(ptr + 4), @ffi.load32(ptr + 8))
+  DirectoryEntry::{
+    type_: DescriptorType::from(@ffi.load8_u(ptr + 0)),
+    name: result,
+  }
+}
+
+///|
+fn wasmDirectoryEntrystreamListLift(
+  ptr : Int,
+  length : Int,
+) -> FixedArray[DirectoryEntry] {
+  FixedArray::makei(length, index => {
+    let ptr = ptr + index * 12
+    wasmDirectoryEntrystreamLift(ptr)
+  })
+}
+
+///|
+fn wasmDirectoryEntrystreamLower(value : DirectoryEntry, ptr : Int) -> Unit {
+  @ffi.store8(ptr + 0, value.type_.ordinal())
+  @ffi.store32(ptr + 8, value.name.length())
+  @ffi.store32(ptr + 4, @ffi.str2ptr(value.name))
+}
+
+///|
+fn wasmDirectoryEntrystreamListLower(value : FixedArray[DirectoryEntry]) -> Int {
+  let address = @ffi.malloc(value.length() * 12)
+  for index = 0; index < value.length(); index = index + 1 {
+    let ptr = address + index * 12
+    let value = value[index]
+    wasmDirectoryEntrystreamLower(value, ptr)
+  }
+  address
+}
+
+///|
+pub let static_ffi_stream_reader_directory_entry_stream_table : @ffi.StreamVTable[
+  DirectoryEntry,
+] = ffi_stream_reader_directory_entry_stream_table()
 
 ///|
 fn wasmImportAsyncMethodDescriptorReadDirectory(p0 : Int, p1 : Int) -> Int = "wasi:filesystem/types@0.3.0-rc-2025-09-16" "[async-lower][async method]descriptor.read-directory"

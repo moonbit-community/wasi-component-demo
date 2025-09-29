@@ -84,22 +84,33 @@ pub fn[T] FutureReader::drop(self : FutureReader[T]) -> Unit {
 }
 
 ///|
-pub async fn[T] FutureWriter::write(self : FutureWriter[T], value : T) -> Unit {
+pub async fn[T] FutureWriter::write(
+  self : FutureWriter[T],
+  value : Result[T, Error],
+) -> Unit {
   match self.0.val {
     Resolved(_) | PendingReader(_) | Dropped => raise FutureError::Dropped
     Pending =>
-      async_suspend((ok, err) => self.0.val = PendingReader(Ok(value), result => match
+      async_suspend((ok, err) => self.0.val = PendingReader(value, result => match
         result {
         Ok(_) => ok(())
         Err(e) => err(e)
       }))
     PendingWriter(cbs) => {
-      self.0.val = Resolved(Ok(value))
+      self.0.val = Resolved(value)
       for cb in cbs {
-        cb(Ok(value))
+        cb(value)
       }
     }
   }
+}
+
+///|
+pub fn[T] FutureWriter::on_request(
+  self : FutureWriter[T],
+  value : (Result[T, Error]) -> Unit,
+) -> Unit {
+
 }
 
 ///|
