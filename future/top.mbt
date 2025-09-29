@@ -1,7 +1,7 @@
 ///|
 priv enum FutureState[T] {
   Resolved(Result[T, Error])
-  Dropped
+  Closed
   Pending
   PendingReader(Result[T, Error], (Result[Unit, Error]) -> Unit)
   PendingWriter(Array[(Result[T, Error]) -> Unit])
@@ -22,7 +22,7 @@ pub fn[T] new() -> (FutureReader[T], FutureWriter[T]) {
 ///|
 pub(all) suberror FutureError {
   Cancelled
-  Dropped
+  Closed
 } derive(Show)
 
 ///|
@@ -47,14 +47,14 @@ pub async fn[T] FutureReader::read(self : FutureReader[T]) -> T {
       self.0.val = Resolved(result)
       result.unwrap_or_error()
     }
-    Dropped => fail("Future has been dropped")
+    Closed => fail("Future has been dropped")
   }
 }
 
 ///|
 pub fn[T] FutureReader::cancel(self : FutureReader[T]) -> Unit {
   match self.0.val {
-    Resolved(_) | Pending | PendingReader(_) | Dropped => ()
+    Resolved(_) | Pending | PendingReader(_) | Closed => ()
     PendingWriter(cbs) => {
       let e = Cancelled
       self.0.val = Resolved(Err(e))
@@ -66,18 +66,18 @@ pub fn[T] FutureReader::cancel(self : FutureReader[T]) -> Unit {
 }
 
 ///|
-pub fn[T] FutureReader::drop(self : FutureReader[T]) -> Unit {
+pub fn[T] FutureReader::close(self : FutureReader[T]) -> Unit {
   match self.0.val {
-    Resolved(_) | Dropped => ()
-    Pending => self.0.val = Dropped
+    Resolved(_) | Closed => ()
+    Pending => self.0.val = Closed
     PendingReader(_, cb) => {
-      self.0.val = Dropped
+      self.0.val = Closed
       cb(Err(Cancelled))
     }
     PendingWriter(cbs) => {
-      self.0.val = Dropped
+      self.0.val = Closed
       for cb in cbs {
-        cb(Err(FutureError::Dropped))
+        cb(Err(FutureError::Closed))
       }
     }
   }
@@ -89,7 +89,7 @@ pub async fn[T] FutureWriter::write(
   value : Result[T, Error],
 ) -> Unit {
   match self.0.val {
-    Resolved(_) | PendingReader(_) | Dropped => raise FutureError::Dropped
+    Resolved(_) | PendingReader(_) | Closed => raise FutureError::Closed
     Pending =>
       async_suspend((ok, err) => self.0.val = PendingReader(value, result => match
         result {
@@ -106,14 +106,6 @@ pub async fn[T] FutureWriter::write(
 }
 
 ///|
-pub fn[T] FutureWriter::on_request(
-  self : FutureWriter[T],
-  value : (Result[T, Error]) -> Unit,
-) -> Unit {
-
-}
-
-///|
 pub fn[T] FutureWriter::cancel(self : FutureWriter[T]) -> Unit {
   match self.0.val {
     Resolved(_) | Pending | PendingWriter(_) => ()
@@ -121,7 +113,7 @@ pub fn[T] FutureWriter::cancel(self : FutureWriter[T]) -> Unit {
       self.0.val = Pending
       cb(Err(Cancelled))
     }
-    Dropped => ()
+    Closed => ()
   }
 }
 
