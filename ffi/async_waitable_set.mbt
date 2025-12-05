@@ -197,7 +197,7 @@ pub fn callback(event : Int, waitable_id : Int, code : Int) -> Int {
         // parent coroutine may execute return/cancel
         parent.wake()
         rschedule()
-        return CallbackCode::Exit.encode()
+        return CallbackCode::Completed.encode()
       }
       return CallbackCode::Wait(task.id).encode()
     }
@@ -213,11 +213,11 @@ pub fn callback(event : Int, waitable_id : Int, code : Int) -> Int {
         coro.cancel()
       })
       rschedule()
-      return CallbackCode::Exit.encode()
+      return CallbackCode::Completed.encode()
     }
     None => {
       rschedule()
-      return CallbackCode::Exit.encode()
+      return CallbackCode::Completed.encode()
     }
   }
 }

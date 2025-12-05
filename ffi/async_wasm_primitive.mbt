@@ -111,75 +111,7 @@ pub fn WaitableStatus::count(int : Int) -> Int {
 }
 
 ///|
-pub(all) enum CallbackCode {
-  Exit
-  Yield
-  Wait(Int)
-  Cancel(Int)
-} derive(Eq, Show)
-
-///|
-pub fn CallbackCode::encode(self : Self) -> Int {
-  match self {
-    Exit => 0
-    Yield => 1
-    Wait(id) => 2 | (id << 4)
-    Cancel(id) => 3 | (id << 4)
-  }
-}
-
-///|
-pub fn CallbackCode::decode(int : Int) -> CallbackCode {
-  let id = int >> 4
-  match int & 0xf {
-    0 => Exit
-    1 => Yield
-    2 => Wait(id)
-    3 => Cancel(id)
-    _ => panic()
-  }
-}
-
-///|
 /// This function is empty, If you want to print debug info, you can hook it in your environment.
 pub fn _async_debug(_msg : String) -> Unit {
 
 }
-
-// Component async primitives
-
-///|
-pub fn yield_blocking() -> Bool = "$root" "[yield]"
-
-///|
-pub fn backpressure_set() -> Int = "$root" "[backpressure-set]"
-
-///|
-pub fn subtask_cancel(id : Int) -> Int = "$root" "[subtask-cancel]"
-
-///|
-pub fn subtask_drop(id : Int) = "$root" "[subtask-drop]"
-
-///|
-pub fn context_set(task : Int) = "$root" "[context-set-0]"
-
-///|
-pub fn context_get() -> Int = "$root" "[context-get-0]"
-
-///|
-pub fn task_cancel() = "[export]$root" "[task-cancel]"
-
-///|
-pub fn waitable_set_new() -> Int = "$root" "[waitable-set-new]"
-
-///|
-pub fn waitable_set_drop(set : Int) = "$root" "[waitable-set-drop]"
-
-///|
-pub fn waitable_join(waitable : Int, set : Int) = "$root" "[waitable-join]"
-
-///|
-pub fn waitable_set_wait(set : Int, result_ptr : Int) -> Int = "$root" "[waitable-set-wait]"
-
-///|
-pub fn waitable_set_poll(set : Int, result_ptr : Int) -> Int = "$root" "[waitable-set-poll]"

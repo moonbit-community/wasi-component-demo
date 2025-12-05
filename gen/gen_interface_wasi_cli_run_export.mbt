@@ -19,10 +19,10 @@ pub fn wasmExportAsyncRun() -> Int {
   })
   if task.is_fail() is Some(@ffi.Cancelled::Cancelled) {
     @ffi.task_cancel()
-    return @ffi.CallbackCode::Exit.encode()
+    return @ffi.CallbackCode::Completed.encode()
   }
   if task.is_done() {
-    return @ffi.CallbackCode::Exit.encode()
+    return @ffi.CallbackCode::Completed.encode()
   }
   return @ffi.CallbackCode::Wait(task.handle()).encode()
 }
