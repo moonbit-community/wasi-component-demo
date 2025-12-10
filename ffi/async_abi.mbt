@@ -28,6 +28,11 @@ fn SubTaskState::from(int : Int) -> SubTaskState {
 }
 
 ///|
+pub fn SubTask::from(code : Int) -> SubTask {
+  { handle: code >> 4, state: SubTaskState::from(code & 0xf) }
+}
+
+///|
 /// None : the subtask is blocked
 pub fn SubTask::cancel(self : SubTask) -> SubTaskState? {
   let result = subtask_cancel(self.handle)

@@ -208,7 +208,7 @@ pub async fn[X] with_task_group(f : async (TaskGroup[X]) -> X) -> X {
     }
   }
   if not(tg.children.is_empty()) {
-    protect_from_cancel(suspend) catch {
+    protect_from_cancel(() => suspend()) catch {
       _ => ()
     }
   }

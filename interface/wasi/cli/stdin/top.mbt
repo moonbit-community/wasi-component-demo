@@ -42,57 +42,63 @@ pub fn read_via_stream2() -> (
   let result = {
     let stream_handler = @ffi.load32(return_area + 0)
     let mut stream_reader = 0
+    let mut dropped = false
     @ffi.StreamR::{
       read: size => {
+        if dropped {
+          return None
+        }
         stream_reader += 1
         defer {
           stream_reader -= 1
         }
-        let acc = []
-        // malloc
         let ptr = wasmBytestreamMalloc(size)
         defer @ffi.free(ptr)
-        let return_value = wasmImportBytestreamRead(stream_handler, ptr, size)
-        let return_value = if return_value == -1 {
-          @ffi.suspend_for_stream_reader(stream_handler)
-        } else {
-          return_value
-        }
-        let result = @ffi.StreamResult::from(return_value)
-        if result.copy_result is Dropped {
-          return None
-        }
-        Some(wasmBytestreamListLift(ptr, result.progress)[:])
-      },
-      close: () => {
-        if stream_reader > 0 {
-          let return_value = wasmImportBytestreamCancelRead(stream_handler)
-          if return_value == -1 {
-            ignore(@ffi.suspend_for_stream_reader(stream_handler))
+        let (progress, has_dropped) = @ffi.suspend_for_stream_read(
+          stream_handler,
+          wasmImportBytestreamRead(stream_handler, ptr, size),
+        )
+        if has_dropped {
+          dropped = true
+          if progress == 0 {
+            return None
           }
         }
-        wasmImportBytestreamDropReadable(stream_handler)
+        Some(wasmBytestreamListLift(ptr, progress)[:])
+      },
+      close: () => {
+        defer wasmImportBytestreamDropWritable(stream_handler)
+        if stream_reader > 0 {
+          ignore(
+            @ffi.suspend_for_stream_read(
+              stream_handler,
+              wasmImportBytestreamCancelRead(stream_handler),
+            ),
+          ) catch {
+            @ffi.StreamReadCancelled => ()
+            err => raise err
+          }
+        }
       },
     }
   }
   let result0 = {
     let future_handler = @ffi.load32(return_area + 4)
+    let mut result = None
     @ffi.FutureR(() => {
-      defer wasmImportResultUnitTypesErrorCodefutureDropReadable(future_handler)
+      if result is Some(r) {
+        return r
+      }
       let ptr = wasmResultUnitTypesErrorCodefutureMalloc(1)
       defer @ffi.free(ptr)
-      let return_value = wasmImportResultUnitTypesErrorCodefutureRead(
-        future_handler, ptr,
+      @ffi.suspend_for_future_read(
+        future_handler,
+        wasmImportResultUnitTypesErrorCodefutureRead(future_handler, ptr),
       )
-      let return_value = if return_value == -1 {
-        @ffi.suspend_for_future_reader(future_handler)
-      } else {
-        return_value
-      }
-      let result = @ffi.FutureReadResult::from(return_value)
-      guard result is Completed
       // lift
-      wasmResultUnitTypesErrorCodefutureLift(return_value)
+      result = Some(wasmResultUnitTypesErrorCodefutureLift(ptr))
+      wasmImportResultUnitTypesErrorCodefutureDropReadable(future_handler)
+      result.unwrap()
     })
   }
   @ffi.free(return_area)

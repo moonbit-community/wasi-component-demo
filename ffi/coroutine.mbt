@@ -17,7 +17,7 @@ priv enum State {
   Done
   Fail(Error)
   Running
-  Suspend(ok_cont~ : (Unit) -> Unit, err_cont~ : (Error) -> Unit)
+  Suspend(ok_cont~ : (Unit) -> Unit, err_cont~ : (Cancelled) -> Unit)
 }
 
 ///|
@@ -64,7 +64,7 @@ pub fn Coroutine::cancel(self : Coroutine) -> Unit {
 }
 
 ///|
-pub async fn pause() -> Unit {
+pub async fn pause() -> Unit raise Cancelled {
   guard scheduler.curr_coro is Some(coro)
   if coro.cancelled && not(coro.shielded) {
     raise Cancelled::Cancelled
@@ -78,7 +78,7 @@ pub async fn pause() -> Unit {
 }
 
 ///|
-pub async fn suspend() -> Unit {
+pub async fn suspend() -> Unit raise Cancelled {
   guard scheduler.curr_coro is Some(coro)
   if coro.cancelled && not(coro.shielded) {
     raise Cancelled::Cancelled
