@@ -159,7 +159,7 @@ pub fn Task::drop(self : Self) -> Unit {
 pub fn Task::spawn(_self : Self, f : async () -> Unit) -> Unit {
   let _ = spawn(f)
   // start the coroutine
-  rschedule()
+  reschedule()
 }
 
 ///|
@@ -167,7 +167,7 @@ pub fn Task::spawn(_self : Self, f : async () -> Unit) -> Unit {
 pub async fn Task::wait(_ : Self, f : async () -> Unit) -> Unit {
   let coro = spawn(f)
   // start the coroutine
-  rschedule()
+  reschedule()
   Coroutine::wait(coro)
 }
 
@@ -191,12 +191,12 @@ pub fn callback(event : Int, waitable_id : Int, code : Int) -> Int {
       state.update(code~)
       // schedule next coroutine
       coro.wake()
-      rschedule()
+      reschedule()
       if task.no_wait() && task.task is Some(parent) {
         // run the parent coroutine when all waitables are done
         // parent coroutine may execute return/cancel
         parent.wake()
-        rschedule()
+        reschedule()
         return CallbackCode::Completed.encode()
       }
       return CallbackCode::Wait(task.id).encode()
@@ -212,11 +212,11 @@ pub fn callback(event : Int, waitable_id : Int, code : Int) -> Int {
         task.cancel_waitable(state)
         coro.cancel()
       })
-      rschedule()
+      reschedule()
       return CallbackCode::Completed.encode()
     }
     None => {
-      rschedule()
+      reschedule()
       return CallbackCode::Completed.encode()
     }
   }
@@ -268,8 +268,8 @@ pub fn Task::with_waitable_set(
   })
   self.task = Some(parent)
   // start the parent coroutine
-  parent.run()
-  rschedule()
+  parent.wake()
+  reschedule()
   parent
 }
 
