@@ -104,7 +104,7 @@ pub fn Events::new(code : EventCode, i : Int, j : Int) -> Events {
 // #region waitable set
 
 ///|
-pub(all) struct WaitableSet(Int) derive(Eq, Show)
+pub(all) struct WaitableSet(Int) derive(Eq, Show, Hash)
 
 ///|
 pub fn WaitableSet::new() -> WaitableSet {
@@ -295,6 +295,12 @@ pub fn context_set(task : Int) = "$root" "[context-set-0]"
 
 ///|
 pub fn context_get() -> Int = "$root" "[context-get-0]"
+
+///|
+fn tls_set(tls : Int) = "$root" "[context-set-1]"
+
+///|
+fn tls_get() -> Int = "$root" "[context-get-1]"
 
 ///|
 pub fn task_cancel() = "[export]$root" "[task-cancel]"

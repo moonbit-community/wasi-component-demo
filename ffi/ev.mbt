@@ -15,17 +15,71 @@
 ///|
 priv struct EventLoop {
   subscribes : Map[Int, Subscriber]
+  tasks : Map[WaitableSet, Coroutine]
+  finished : Map[WaitableSet, Bool]
 }
 
 ///|
-#warnings("-unused_mut")
 priv struct Subscriber {
   mut event : Events?
   coro : Coroutine
 }
 
 ///|
-let ev : EventLoop = { subscribes: {} }
+fn current_waitableset() -> WaitableSet {
+  WaitableSet(tls_get())
+}
+
+///|
+pub fn with_waitableset(f : async () -> Unit) -> Unit {
+  let waitable_set = WaitableSet::new()
+  tls_set(waitable_set.0)
+  let coro = spawn(async fn() -> Unit {
+    defer ev.finished.set(waitable_set, true)
+    f()
+  })
+  ev.tasks.set(waitable_set, coro)
+  ev.finished.set(waitable_set, false)
+}
+
+///|
+pub fn cb(event : Int, waitable_id : Int, code : Int) -> Int {
+  let waitable_set = current_waitableset()
+  let events = Events::new(EventCode::from(event), waitable_id, code)
+  match events {
+    TaskCancelled => {
+      guard ev.tasks.get(waitable_set) is Some(coro)
+      coro.cancel()
+      reschedule()
+      if ev.finished.get(waitable_set) is None {
+        ev.tasks.remove(waitable_set)
+        ev.finished.remove(waitable_set)
+        task_cancel()
+        return CallbackCode::Completed.encode()
+      } else {
+        // Unlikely to reach here
+        return CallbackCode::Wait(waitable_set.0).encode()
+      }
+    }
+    _ => {
+      let sub = ev.subscribes.get(waitable_id)
+      guard sub is Some(subscriber)
+      subscriber.event = Some(events)
+      subscriber.coro.wake()
+      reschedule()
+      if ev.finished.get(waitable_set) is None {
+        ev.tasks.remove(waitable_set)
+        ev.finished.remove(waitable_set)
+        return CallbackCode::Completed.encode()
+      } else {
+        return CallbackCode::Wait(waitable_set.0).encode()
+      }
+    }
+  }
+}
+
+///|
+let ev : EventLoop = { subscribes: {}, tasks: {}, finished: {} }
 
 ///|
 pub async fn suspend_for_subtask(
@@ -51,6 +105,8 @@ pub async fn suspend_for_subtask(
   defer ev.subscribes.remove(task.handle)
   for {
     if subscriber.event is None {
+      waitable_join(task.handle, current_waitableset().0)
+      defer waitable_join(task.handle, 0)
       suspend() catch {
         Cancelled::Cancelled =>
           // Cancel the subtask
@@ -90,9 +146,10 @@ pub async fn suspend_for_subtask(
 pub async fn suspend_for_future_read(idx : Int, val : Int) -> Unit {
   let result = if val == -1 {
     let subscriber = { event: None, coro: current_coroutine() }
-    // TODO : add to waitable set
     ev.subscribes.set(idx, subscriber)
     defer ev.subscribes.remove(idx)
+    waitable_join(idx, current_waitableset().0)
+    defer waitable_join(idx, 0)
     suspend()
     guard subscriber.event is Some(FutureRead(i, result)) && i == idx
     result
@@ -108,9 +165,10 @@ pub async fn suspend_for_future_read(idx : Int, val : Int) -> Unit {
 ///|
 pub async fn suspend_for_future_write(idx : Int) -> Bool {
   let subscriber = { event: None, coro: current_coroutine() }
-  // TODO : add to waitable set
   ev.subscribes.set(idx, subscriber)
   defer ev.subscribes.remove(idx)
+  waitable_join(idx, current_waitableset().0)
+  defer waitable_join(idx, 0)
   suspend()
   guard subscriber.event is Some(FutureWrite(i, result)) && i == idx
   match result {
@@ -125,9 +183,10 @@ pub async fn suspend_for_stream_read(idx : Int, val : Int) -> (Int, Bool) {
   let { progress, copy_result } = if val == -1 {
     // Blocked, wait for event
     let subscriber = { event: None, coro: current_coroutine() }
-    // TODO : add to waitable set
     ev.subscribes.set(idx, subscriber)
     defer ev.subscribes.remove(idx)
+    waitable_join(idx, current_waitableset().0)
+    defer waitable_join(idx, 0)
     suspend()
     guard subscriber.event is Some(StreamRead(i, result)) && i == idx
     result
@@ -154,9 +213,10 @@ pub async fn suspend_for_stream_write(idx : Int, val : Int) -> (Int, Bool) {
   } else {
     // Blocked, wait for event
     let subscriber = { event: None, coro: current_coroutine() }
-    // TODO : add to waitable set
     ev.subscribes.set(idx, subscriber)
     defer ev.subscribes.remove(idx)
+    waitable_join(idx, current_waitableset().0)
+    defer waitable_join(idx, 0)
     suspend()
     guard subscriber.event is Some(StreamWrite(i, result)) && i == idx
     result
