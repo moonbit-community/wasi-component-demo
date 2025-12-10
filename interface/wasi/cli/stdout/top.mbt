@@ -39,42 +39,36 @@ pub async fn write_via_stream(
 
 ///|
 pub async fn write_via_stream2(
-  data : @ffi.StreamR[Byte],
+  data : @ffi.StreamWrite[Byte],
 ) -> Result[Unit, @types.ErrorCode] {
   let handle = wasmImportBytestreamNew()
   let r = (handle >> 32).to_uint().reinterpret_as_int()
   let w = (handle & 0xffffffff).to_uint().reinterpret_as_int()
-  @ffi.with_task_group(taskgroup => {
-    let result_ptr = @ffi.malloc(2 * 1)
-    defer @ffi.free(result_ptr)
-    taskgroup.spawn_bg(() => while (data.read)(1024) is Some(d) {
-      let mut d = d
-      while d.length() > 0 {
-        let bytes = FixedArray::from_array(d)
-        let ptr = @ffi.bytes2ptr(bytes)
-        defer @ffi.free(ptr)
-        let (progress, dropped) = @ffi.suspend_for_stream_write(
-          w,
-          wasmImportBytestreamWrite(w, ptr, d.length()),
-        )
-        if dropped {
-          wasmImportBytestreamDropWritable(w)
-          (data.close)()
-          return
-        }
-        d = d[progress:]
+  data.put_stream(@ffi.StreamW::{
+    write: data => if data.length() > 0 {
+      let bytes = FixedArray::from_array(data)
+      let ptr = @ffi.bytes2ptr(bytes)
+      defer @ffi.free(ptr)
+      let (progress, dropped) = @ffi.suspend_for_stream_write(
+        w,
+        wasmImportBytestreamWrite(w, ptr, data.length()),
+      )
+      if dropped {
+        wasmImportBytestreamDropWritable(w)
       }
+      progress
     } else {
-      wasmImportBytestreamDropWritable(w)
-      (data.close)()
-      return
-    })
-    @ffi.suspend_for_subtask(wasmImportAsyncWriteViaStream(r, result_ptr), () => ())
-    let lifted = match @ffi.load8_u(result_ptr + 0) {
-      0 => Result::Ok(())
-      1 => Result::Err(@types.ErrorCode::from(@ffi.load8_u(result_ptr + 1)))
-      _ => panic()
-    }
-    lifted
+      0
+    },
+    close: () => wasmImportBytestreamDropWritable(w),
   })
+  let result_ptr = @ffi.malloc(2 * 1)
+  defer @ffi.free(result_ptr)
+  @ffi.suspend_for_subtask(wasmImportAsyncWriteViaStream(r, result_ptr), () => ())
+  let lifted = match @ffi.load8_u(result_ptr + 0) {
+    0 => Result::Ok(())
+    1 => Result::Err(@types.ErrorCode::from(@ffi.load8_u(result_ptr + 1)))
+    _ => panic()
+  }
+  lifted
 }
