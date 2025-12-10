@@ -36,3 +36,31 @@ pub async fn write_via_stream(
   }
   lifted
 }
+
+///|
+pub async fn write_via_stream(
+  data : @ffi.StreamR[Byte],
+) -> Result[Unit, @types.ErrorCode] {
+  let _result_ptr = @ffi.malloc(2 * 1)
+  let handle = wasmImportBytestreamNew()
+  let r = (handle >> 32).to_uint().reinterpret_as_int()
+  let w = (handle & 0xffffffff).to_uint().reinterpret_as_int()
+  @ffi.with_taskgroup(taskgroup => {
+    taskgroup.spawn_bg(() => ...)
+    taskgroup.spawn(() => {
+      let _subtask_code = wasmImportAsyncWriteViaStream(r, _result_ptr)
+      let _subtask_status = @ffi.SubtaskStatus::decode(_subtask_code)
+      let _subtask = @ffi.Subtask::from_handle(
+        _subtask_status.handle(),
+        code=_subtask_code,
+      )
+      @ffi.suspend_for_task(subtask)
+      let lifted = match @ffi.load8_u(_result_ptr + 0) {
+        0 => Result::Ok(())
+        1 => Result::Err(@types.ErrorCode::from(@ffi.load8_u(_result_ptr + 1)))
+        _ => panic()
+      }
+      lifted
+    })
+  })
+}

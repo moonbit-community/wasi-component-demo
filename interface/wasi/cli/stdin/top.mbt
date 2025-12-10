@@ -31,3 +31,70 @@ pub fn read_via_stream() -> (
   @ffi.free(return_area)
   return (result, result0)
 }
+
+///|
+pub fn read_via_stream2() -> (
+  @ffi.StreamR[Byte],
+  @ffi.FutureR[Result[Unit, @types.ErrorCode]],
+) {
+  let return_area = @ffi.malloc(8)
+  wasmImportReadViaStream(return_area)
+  let result = {
+    let stream_handler = @ffi.load32(return_area + 0)
+    let mut stream_reader = 0
+    @ffi.StreamR::{
+      read: size => {
+        stream_reader += 1
+        defer {
+          stream_reader -= 1
+        }
+        let acc = []
+        // malloc
+        let ptr = wasmBytestreamMalloc(size)
+        defer @ffi.free(ptr)
+        let return_value = wasmImportBytestreamRead(stream_handler, ptr, size)
+        let return_value = if return_value == -1 {
+          @ffi.suspend_for_stream_reader(stream_handler)
+        } else {
+          return_value
+        }
+        let result = @ffi.StreamResult::from(return_value)
+        if result.copy_result is Dropped {
+          return None
+        }
+        Some(wasmBytestreamListLift(ptr, result.progress)[:])
+      },
+      close: () => {
+        if stream_reader > 0 {
+          let return_value = wasmImportBytestreamCancelRead(stream_handler)
+          if return_value == -1 {
+            ignore(@ffi.suspend_for_stream_reader(stream_handler))
+          }
+        }
+        wasmImportBytestreamDropReadable(stream_handler)
+      },
+    }
+  }
+  let result0 = {
+    let future_handler = @ffi.load32(return_area + 4)
+    @ffi.FutureR(() => {
+      defer wasmImportResultUnitTypesErrorCodefutureDropReadable(future_handler)
+      let ptr = wasmResultUnitTypesErrorCodefutureMalloc(1)
+      defer @ffi.free(ptr)
+      let return_value = wasmImportResultUnitTypesErrorCodefutureRead(
+        future_handler, ptr,
+      )
+      let return_value = if return_value == -1 {
+        @ffi.suspend_for_future_reader(future_handler)
+      } else {
+        return_value
+      }
+      let result = @ffi.FutureReadResult::from(return_value)
+      guard result is Completed
+      // lift
+      wasmResultUnitTypesErrorCodefutureLift(return_value)
+    })
+  }
+  @ffi.free(return_area)
+  return (result, result0)
+}

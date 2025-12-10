@@ -153,12 +153,6 @@ impl Waitable_ with leave(self : Self) -> Unit {
 // #region Future
 
 ///|
-pub struct FutureRead[T](Int)
-
-///|
-pub struct FutureWrite[T](Int)
-
-///|
 pub(all) enum FutureReadResult {
   Completed = 0
   Cancelled = 1
@@ -201,36 +195,9 @@ pub(all) struct FutureABI {
   drop_writable : (Int) -> Unit
 }
 
-///|
-pub fn[T] FutureABI::new(self : FutureABI) -> (FutureRead[T], FutureWrite[T]) {
-  let result = (self.new)()
-  ((result & 0xffffffff).to_int(), (result >> 32).to_int())
-}
-
-// ///|
-// pub fn[T] FutureRead::read(self : Self[T], buf : Int) -> T {
-//   (self.1.read)(self.0, buf)
-// }
-
-///|
-pub fn[T] FutureRead::drop(self : Self[T], abi : FutureABI) -> Unit {
-  (abi.drop_readable)(self.0)
-}
-
-///|
-pub fn[T] FutureWrite::drop(self : Self[T], abi : FutureABI) -> Unit {
-  (abi.drop_writable)(self.0)
-}
-
 // #endregion
 
 // #region Stream
-
-///|
-pub struct StreamRead[T](Int)
-
-///|
-pub struct StreamWrite[T](Int)
 
 ///|
 pub(all) struct StreamResult {
