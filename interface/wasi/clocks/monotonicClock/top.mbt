@@ -47,20 +47,5 @@ pub async fn wait_until(when : UInt64) -> Unit {
 ///|
 /// Wait for the specified duration to elapse.
 pub async fn wait_for(how_long : UInt64) -> Unit {
-  let _subtask_code = wasmImportAsyncWaitFor(how_long.reinterpret_as_int64())
-  let _subtask_status = @ffi.SubtaskStatus::decode(_subtask_code)
-  let _subtask = @ffi.Subtask::from_handle(
-    _subtask_status.handle(),
-    code=_subtask_code,
-  )
-  let task = @ffi.current_task()
-  task.add_waitable(_subtask, @ffi.current_coroutine())
-  defer task.remove_waitable(_subtask)
-  for {
-    if _subtask.done() || _subtask_status is Returned(_) {
-      break
-    } else {
-      @ffi.suspend()
-    }
-  }
+  @ffi.suspend_for_subtask(wasmImportAsyncWaitFor(how_long.reinterpret_as_int64()), () => ())
 }

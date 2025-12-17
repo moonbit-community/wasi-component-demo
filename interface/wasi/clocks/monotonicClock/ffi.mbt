@@ -9,4 +9,4 @@ fn wasmImportGetResolution() -> Int64 = "wasi:clocks/monotonic-clock@0.3.0-rc-20
 fn wasmImportAsyncWaitUntil(p0 : Int64) -> Int = "wasi:clocks/monotonic-clock@0.3.0-rc-2025-09-16" "[async-lower][async]wait-until"
 
 ///|
-fn wasmImportAsyncWaitFor(p0 : Int64) -> Int = "wasi:clocks/monotonic-clock@0.3.0-rc-2025-09-16" "[async-lower][async]wait-for"
+fn wasmImportAsyncWaitFor(p0 : Int64) -> Int = "wasi:clocks/monotonic-clock@0.3.0-rc-2025-09-16" "[async-lower]wait-for"

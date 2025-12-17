@@ -24,6 +24,7 @@ pub async fn[X] StreamWrite::get_stream(self : StreamWrite[X]) -> StreamW[X] {
   if self.stream is Some(s) {
     return s
   } else {
+    guard self.coroutine is None
     self.coroutine = Some(current_coroutine())
     suspend() catch {
       e => {
