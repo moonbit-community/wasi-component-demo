@@ -14,7 +14,7 @@ pub(all) struct StreamW[X] {
 }
 
 ///|
-pub(all) struct StreamWrite[X] {
+struct StreamWrite[X] {
   mut stream : StreamW[X]?
   mut coroutine : Coroutine?
 } derive(Default)

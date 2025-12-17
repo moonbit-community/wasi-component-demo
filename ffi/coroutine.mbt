@@ -31,17 +31,17 @@ struct Coroutine {
 }
 
 ///|
-pub impl Eq for Coroutine with equal(c1, c2) {
+impl Eq for Coroutine with equal(c1, c2) {
   c1.coro_id == c2.coro_id
 }
 
 ///|
-pub impl Hash for Coroutine with hash_combine(self, hasher) {
+impl Hash for Coroutine with hash_combine(self, hasher) {
   self.coro_id.hash_combine(hasher)
 }
 
 ///|
-pub fn Coroutine::wake(self : Coroutine) -> Unit {
+fn Coroutine::wake(self : Coroutine) -> Unit {
   self.ready = true
   scheduler.run_later.push_back(self)
 }
@@ -56,7 +56,7 @@ pub fn is_being_cancelled() -> Bool {
 pub(all) suberror Cancelled derive(Show)
 
 ///|
-pub fn Coroutine::cancel(self : Coroutine) -> Unit {
+fn Coroutine::cancel(self : Coroutine) -> Unit {
   self.cancelled = true
   if not(self.shielded || self.ready) {
     self.wake()
@@ -94,7 +94,7 @@ pub async fn suspend() -> Unit raise Cancelled {
 }
 
 ///|
-pub fn spawn(f : async () -> Unit) -> Coroutine {
+fn spawn(f : async () -> Unit) -> Coroutine {
   scheduler.coro_id += 1
   let coro = {
     state: Running,
@@ -125,7 +125,7 @@ pub fn spawn(f : async () -> Unit) -> Coroutine {
 }
 
 ///|
-pub fn Coroutine::unwrap(self : Coroutine) -> Unit raise {
+fn Coroutine::unwrap(self : Coroutine) -> Unit raise {
   match self.state {
     Done => ()
     Fail(err) => raise err
@@ -134,7 +134,7 @@ pub fn Coroutine::unwrap(self : Coroutine) -> Unit raise {
 }
 
 ///|
-pub async fn Coroutine::wait(target : Coroutine) -> Unit {
+async fn Coroutine::wait(target : Coroutine) -> Unit {
   guard scheduler.curr_coro is Some(coro)
   guard not(physical_equal(coro, target))
   match target.state {
@@ -154,7 +154,7 @@ pub async fn Coroutine::wait(target : Coroutine) -> Unit {
 }
 
 ///|
-pub fn Coroutine::check_error(coro : Coroutine) -> Unit raise {
+fn Coroutine::check_error(coro : Coroutine) -> Unit raise {
   match coro.state {
     Fail(err) => raise err
     Done | Running | Suspend(_) => ()

@@ -1,0 +1,25 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "peter-jerry-ye/demo/interface/wasi/cli/stdin"
+
+import(
+  "peter-jerry-ye/demo/ffi"
+  "peter-jerry-ye/demo/interface/wasi/cli/types"
+)
+
+// Values
+pub fn read_via_stream() -> (@ffi.StreamReader[Byte], @ffi.FutureReader[Result[Unit, @types.ErrorCode]])
+
+pub fn read_via_stream2() -> (@ffi.StreamR[Byte], @ffi.FutureR[Result[Unit, @types.ErrorCode]])
+
+pub let static_ffi_future_reader_result_unit_types_error_code_future_table : @ffi.FutureVTable[Result[Unit, @types.ErrorCode]]
+
+pub let static_ffi_stream_reader_byte_stream_table : @ffi.StreamVTable[Byte]
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits
+
