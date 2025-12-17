@@ -1,13 +1,13 @@
 // #region subtask
 
 ///|
-pub(all) struct SubTask {
+priv struct SubTask {
   handle : Int
   state : SubTaskState
 }
 
 ///|
-pub(all) enum SubTaskState {
+priv enum SubTaskState {
   Starting = 0
   Started = 1
   Returned = 2
@@ -28,13 +28,13 @@ fn SubTaskState::from(int : Int) -> SubTaskState {
 }
 
 ///|
-pub fn SubTask::from(code : Int) -> SubTask {
+fn SubTask::from(code : Int) -> SubTask {
   { handle: code >> 4, state: SubTaskState::from(code & 0xf) }
 }
 
 ///|
 /// None : the subtask is blocked
-pub fn SubTask::cancel(self : SubTask) -> SubTaskState? {
+fn SubTask::cancel(self : SubTask) -> SubTaskState? {
   let result = subtask_cancel(self.handle)
   if result == -1 {
     None
@@ -48,7 +48,7 @@ pub fn SubTask::cancel(self : SubTask) -> SubTaskState? {
 // #region events
 
 ///|
-pub(all) enum EventCode {
+priv enum EventCode {
   None = 0
   SubTask = 1
   StreamRead = 2
@@ -59,7 +59,7 @@ pub(all) enum EventCode {
 }
 
 ///|
-pub fn EventCode::from(int : Int) -> EventCode {
+fn EventCode::from(int : Int) -> EventCode {
   match int {
     0 => EventCode::None
     1 => EventCode::SubTask
@@ -73,10 +73,10 @@ pub fn EventCode::from(int : Int) -> EventCode {
 }
 
 ///|
-pub type EventTuple = (EventCode, Int, Int)
+type EventTuple = (EventCode, Int, Int)
 
 ///|
-pub enum Events {
+priv enum Events {
   None
   Subtask(Int, SubTaskState)
   StreamRead(Int, StreamResult)
@@ -87,7 +87,7 @@ pub enum Events {
 } derive(Eq, Show)
 
 ///|
-pub fn Events::new(code : EventCode, i : Int, j : Int) -> Events {
+fn Events::new(code : EventCode, i : Int, j : Int) -> Events {
   match code {
     None => None
     SubTask => Subtask(i, SubTaskState::from(j))
@@ -104,20 +104,20 @@ pub fn Events::new(code : EventCode, i : Int, j : Int) -> Events {
 // #region waitable set
 
 ///|
-pub(all) struct WaitableSet(Int) derive(Eq, Show, Hash)
+struct WaitableSet(Int) derive(Eq, Show, Hash)
 
 ///|
-pub fn WaitableSet::new() -> WaitableSet {
+fn WaitableSet::new() -> WaitableSet {
   WaitableSet(waitable_set_new())
 }
 
 ///|
-pub fn WaitableSet::drop(self : Self) -> Unit {
+fn WaitableSet::drop(self : Self) -> Unit {
   waitable_set_drop(self.0)
 }
 
 ///|
-pub fn WaitableSet::wait(self : Self) -> Events {
+fn WaitableSet::wait(self : Self) -> Events {
   let return_area = malloc(8)
   defer free(return_area)
   let event_code = EventCode::from(waitable_set_wait(self.0, return_area))
@@ -127,7 +127,7 @@ pub fn WaitableSet::wait(self : Self) -> Events {
 }
 
 ///|
-pub fn WaitableSet::poll(self : Self) -> Events {
+fn WaitableSet::poll(self : Self) -> Events {
   let return_area = malloc(8)
   defer free(return_area)
   let event_code = EventCode::from(waitable_set_poll(self.0, return_area))
@@ -136,35 +136,18 @@ pub fn WaitableSet::poll(self : Self) -> Events {
   Events::new(event_code, i, j)
 }
 
-///|
-pub(open) trait Waitable_ {
-  handle(self : Self) -> Int
-  join(self : Self, set : WaitableSet) -> Unit = _
-  leave(self : Self) -> Unit = _
-}
-
-///|
-impl Waitable_ with join(self : Self, set : WaitableSet) -> Unit {
-  waitable_join(self.handle(), set.0)
-}
-
-///|
-impl Waitable_ with leave(self : Self) -> Unit {
-  waitable_join(self.handle(), 0)
-}
-
 // #endregion
 
 // #region Future
 
 ///|
-pub(all) enum FutureReadResult {
+priv enum FutureReadResult {
   Completed = 0
   Cancelled = 1
 } derive(Eq, Show)
 
 ///|
-pub fn FutureReadResult::from(int : Int) -> FutureReadResult {
+fn FutureReadResult::from(int : Int) -> FutureReadResult {
   match int {
     0 => Completed
     1 => Cancelled
@@ -173,14 +156,14 @@ pub fn FutureReadResult::from(int : Int) -> FutureReadResult {
 }
 
 ///|
-pub(all) enum FutureWriteResult {
+priv enum FutureWriteResult {
   Completed = 0
   Dropped = 1
   Cancelled = 2
 } derive(Eq, Show)
 
 ///|
-pub fn FutureWriteResult::from(int : Int) -> FutureWriteResult {
+fn FutureWriteResult::from(int : Int) -> FutureWriteResult {
   match int {
     0 => Completed
     1 => Dropped
@@ -189,43 +172,32 @@ pub fn FutureWriteResult::from(int : Int) -> FutureWriteResult {
   }
 }
 
-///|
-pub(all) struct FutureABI {
-  new : () -> UInt64
-  read : (Int, Int) -> Int
-  write : (Int, Int) -> Int
-  cancel_read : (Int) -> Int
-  cancel_write : (Int) -> Int
-  drop_readable : (Int) -> Unit
-  drop_writable : (Int) -> Unit
-}
-
 // #endregion
 
 // #region Stream
 
 ///|
-pub(all) struct StreamResult {
+priv struct StreamResult {
   progress : Int
   copy_result : CopyResult
 } derive(Eq, Show)
 
 ///|
-pub fn StreamResult::from(int : Int) -> StreamResult {
+fn StreamResult::from(int : Int) -> StreamResult {
   let progress = int >> 4
   let copy_result = CopyResult::from(int & 0xf)
   { progress, copy_result }
 }
 
 ///|
-pub(all) enum CopyResult {
+priv enum CopyResult {
   Completed = 0
   Dropped = 1
   Cancelled = 2
 } derive(Eq, Show)
 
 ///|
-pub fn CopyResult::from(int : Int) -> CopyResult {
+fn CopyResult::from(int : Int) -> CopyResult {
   match int {
     0 => Completed
     1 => Dropped
@@ -240,15 +212,15 @@ pub fn CopyResult::from(int : Int) -> CopyResult {
 
 ///|
 /// Code to let the runtime know what to do in the callback
-pub(all) enum CallbackCode {
+priv enum CallbackCode {
   Completed
   Yield
   Wait(WaitableSet)
   Poll(WaitableSet)
-} derive(Eq, Show)
+}
 
 ///|
-pub fn CallbackCode::encode(self : Self) -> Int {
+fn CallbackCode::encode(self : Self) -> Int {
   match self {
     Completed => 0
     Yield => 1
@@ -258,7 +230,7 @@ pub fn CallbackCode::encode(self : Self) -> Int {
 }
 
 ///|
-pub fn CallbackCode::decode(int : Int) -> CallbackCode {
+fn CallbackCode::decode(int : Int) -> CallbackCode {
   let id = int >> 4
   match int & 0xf {
     0 => Completed

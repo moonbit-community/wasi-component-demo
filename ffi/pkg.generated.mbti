@@ -146,31 +146,11 @@ pub suberror StreamCancelled (Int, Cancelled)
 pub impl Show for StreamCancelled
 
 // Types and methods
-pub(all) enum CallbackCode {
-  Completed
-  Yield
-  Wait(WaitableSet)
-  Poll(WaitableSet)
-}
-pub fn CallbackCode::decode(Int) -> Self
-pub fn CallbackCode::encode(Self) -> Int
-pub impl Eq for CallbackCode
-pub impl Show for CallbackCode
-
 pub(all) struct Cleanup {
   address : Int
   size : Int
   align : Int
 }
-
-pub(all) enum CopyResult {
-  Completed
-  Dropped
-  Cancelled
-}
-pub fn CopyResult::from(Int) -> Self
-pub impl Eq for CopyResult
-pub impl Show for CopyResult
 
 type Coroutine
 
@@ -188,51 +168,9 @@ pub fn Event::encode(Self) -> Int
 pub impl Eq for Event
 pub impl Show for Event
 
-pub(all) enum EventCode {
-  None
-  SubTask
-  StreamRead
-  StreamWrite
-  FutureRead
-  FutureWrite
-  TaskCancelled
-}
-pub fn EventCode::from(Int) -> Self
-
-pub enum Events {
-  None
-  Subtask(Int, SubTaskState)
-  StreamRead(Int, StreamResult)
-  StreamWrite(Int, StreamResult)
-  FutureRead(Int, FutureReadResult)
-  FutureWrite(Int, FutureWriteResult)
-  TaskCancelled
-}
-pub fn Events::new(EventCode, Int, Int) -> Self
-pub impl Eq for Events
-pub impl Show for Events
-
-pub(all) struct FutureABI {
-  new : () -> UInt64
-  read : (Int, Int) -> Int
-  write : (Int, Int) -> Int
-  cancel_read : (Int) -> Int
-  cancel_write : (Int) -> Int
-  drop_readable : (Int) -> Unit
-  drop_writable : (Int) -> Unit
-}
-
 pub(all) struct FutureR[X](async () -> X)
 #deprecated
 pub fn[X] FutureR::inner(Self[X]) -> async () -> X
-
-pub(all) enum FutureReadResult {
-  Completed
-  Cancelled
-}
-pub fn FutureReadResult::from(Int) -> Self
-pub impl Eq for FutureReadResult
-pub impl Show for FutureReadResult
 
 pub struct FutureReader[T] {
   handle : Int
@@ -264,15 +202,6 @@ pub struct FutureVTable[T] {
   lower : (T, Int) -> Unit
 }
 pub fn[T] FutureVTable::new(() -> UInt64, (Int, Int) -> Int, (Int, Int) -> Int, (Int) -> Int, (Int) -> Int, (Int) -> Unit, (Int) -> Unit, (Int) -> Int, (Int) -> Unit, (Int) -> T, (T, Int) -> Unit) -> Self[T]
-
-pub(all) enum FutureWriteResult {
-  Completed
-  Dropped
-  Cancelled
-}
-pub fn FutureWriteResult::from(Int) -> Self
-pub impl Eq for FutureWriteResult
-pub impl Show for FutureWriteResult
 
 pub struct FutureWriter[T] {
   handle : Int
@@ -306,14 +235,6 @@ pub fn[T] StreamReader::new(Int, StreamVTable[T]) -> Self[T]
 pub async fn[T] StreamReader::read(Self[T], FixedArray[T], offset? : Int, Int) -> Int
 pub impl[T] Eq for StreamReader[T]
 pub impl[T] Waitable for StreamReader[T]
-
-pub(all) struct StreamResult {
-  progress : Int
-  copy_result : CopyResult
-}
-pub fn StreamResult::from(Int) -> Self
-pub impl Eq for StreamResult
-pub impl Show for StreamResult
 
 pub struct StreamVTable[T] {
   new : () -> UInt64
@@ -351,23 +272,6 @@ pub fn[T] StreamWriter::new(Int, StreamVTable[T]) -> Self[T]
 pub async fn[T] StreamWriter::write(Self[T], FixedArray[T]) -> Int
 pub impl[T] Eq for StreamWriter[T]
 pub impl[T] Waitable for StreamWriter[T]
-
-pub(all) struct SubTask {
-  handle : Int
-  state : SubTaskState
-}
-pub fn SubTask::cancel(Self) -> SubTaskState?
-pub fn SubTask::from(Int) -> Self
-
-pub(all) enum SubTaskState {
-  Starting
-  Started
-  Returned
-  Cancelled_before_started
-  Cancelled_before_returned
-}
-pub impl Eq for SubTaskState
-pub impl Show for SubTaskState
 
 pub struct Subtask {
   handle : Int
@@ -420,13 +324,7 @@ pub fn[X] Task_::cancel(Self[X]) -> Unit
 pub fn[X] Task_::try_wait(Self[X]) -> X? raise
 pub async fn[X] Task_::wait(Self[X]) -> X
 
-pub(all) struct WaitableSet(Int)
-pub fn WaitableSet::drop(Self) -> Unit
-#deprecated
-pub fn WaitableSet::inner(Self) -> Int
-pub fn WaitableSet::new() -> Self
-pub fn WaitableSet::poll(Self) -> Events
-pub fn WaitableSet::wait(Self) -> Events
+type WaitableSet
 pub impl Eq for WaitableSet
 pub impl Hash for WaitableSet
 pub impl Show for WaitableSet
@@ -443,7 +341,6 @@ pub impl Eq for WaitableStatus
 pub impl Show for WaitableStatus
 
 // Type aliases
-pub type EventTuple = (EventCode, Int, Int)
 
 // Traits
 pub(open) trait Any {
@@ -455,11 +352,5 @@ pub(open) trait Waitable {
   drop(Self) -> Bool
   done(Self) -> Bool
   handle(Self) -> Int
-}
-
-pub(open) trait Waitable_ {
-  handle(Self) -> Int
-  join(Self, WaitableSet) -> Unit = _
-  leave(Self) -> Unit = _
 }
 
