@@ -105,47 +105,56 @@ pub async fn suspend_for_subtask(
     }
   }
 
-  let subscriber = {
-    event: Some(Subtask(task.handle, task.state)),
-    coro: current_coroutine(),
+  // Initial state, return if finished
+  ensure_cleanup(task.state)
+  match task.state {
+    Returned => return
+    Cancelled_before_started => raise SubTaskCancelled(before_started=true)
+    Cancelled_before_returned => raise SubTaskCancelled(before_started=false)
+    _ => ()
   }
+
+  // Create subscriber to wait for events
+  let subscriber = { event: None, coro: current_coroutine() }
   ev.subscribes.set(task.handle, subscriber)
   defer ev.subscribes.remove(task.handle)
+  waitable_join(task.handle, current_waitableset().0)
+  defer waitable_join(task.handle, 0)
   for {
-    if subscriber.event is None {
-      waitable_join(task.handle, current_waitableset().0)
-      defer waitable_join(task.handle, 0)
-      suspend() catch {
-        Cancelled::Cancelled =>
-          // Cancel the subtask
-          return protect_from_cancel(() => {
-            subscriber.event = task
-              .cancel()
-              .map(state => Subtask(task.handle, state))
-            while subscriber.event is None {
-              suspend()
-            }
-            guard subscriber.event is Some(Subtask(i, state)) &&
-              i == task.handle
-            ensure_cleanup(state)
-            match state {
-              Returned => return
-              Cancelled_before_started =>
-                raise SubTaskCancelled(before_started=true)
-              Cancelled_before_returned =>
-                raise SubTaskCancelled(before_started=false)
-              _ => panic() // should not happen
-            }
-          })
-      }
+    suspend() catch {
+      Cancelled::Cancelled =>
+        // Cancel the subtask
+        return protect_from_cancel(() => {
+          subscriber.event = task
+            .cancel()
+            .map(state => Subtask(task.handle, state))
+          while subscriber.event is None {
+            suspend()
+          }
+          guard subscriber.event is Some(Subtask(i, state)) && i == task.handle
+          ensure_cleanup(state)
+          match state {
+            Returned => return
+            Cancelled_before_started =>
+              raise SubTaskCancelled(before_started=true)
+            Cancelled_before_returned =>
+              raise SubTaskCancelled(before_started=false)
+            _ => panic() // should not happen
+          }
+        })
     }
-    guard subscriber.event is Some(Subtask(i, state)) && i == task.handle
-    ensure_cleanup(state)
-    match state {
-      Returned => return
-      Cancelled_before_started => raise SubTaskCancelled(before_started=true)
-      Cancelled_before_returned => raise SubTaskCancelled(before_started=false)
-      _ => () // Non-terminal state, continue waiting
+
+    // Subsequent state, return if finished
+    if subscriber.event is Some(Subtask(i, state)) {
+      guard i == task.handle
+      ensure_cleanup(state)
+      match state {
+        Returned => return
+        Cancelled_before_started => raise SubTaskCancelled(before_started=true)
+        Cancelled_before_returned =>
+          raise SubTaskCancelled(before_started=false)
+        _ => subscriber.event = None
+      }
     }
   }
 }
@@ -230,11 +239,11 @@ pub async fn suspend_for_stream_write(idx : Int, val : Int) -> (Int, Bool) {
     result
   }
   match copy_result {
-    Completed => return (progress, true)
-    Dropped => return (progress, false)
+    Completed => return (progress, false)
+    Dropped => return (progress, true)
     Cancelled =>
       if progress > 0 {
-        return (progress, true)
+        return (progress, false)
       } else {
         raise StreamWriteCancelled
       }

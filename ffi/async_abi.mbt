@@ -285,7 +285,7 @@ fn _backpressure_inc() = "$root" "[backpressure-inc]"
 fn _backpressure_dec() = "$root" "[backpressure-dec]"
 
 ///|
-fn subtask_cancel(id : Int) -> Int = "$root" "[async][subtask-cancel]"
+fn subtask_cancel(id : Int) -> Int = "$root" "[subtask-cancel]"
 
 ///|
 fn subtask_drop(id : Int) = "$root" "[subtask-drop]"

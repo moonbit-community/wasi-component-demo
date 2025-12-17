@@ -3,5 +3,20 @@
 ///|
 /// Run the program.
 pub async fn run() -> Result[Unit, Unit] {
-  Ok(())
+  @ffi.with_task_group(task_group => {
+    let write : @ffi.StreamWrite[Byte] = Default::default()
+    task_group.spawn_bg(() => {
+      let output = write.get_stream()
+      let mut out = @encoding/utf8.encode("Hello, World!\n").to_array()[:]
+      while !(out is []) {
+        let written = (output.write)(out)
+        out = out[written:]
+      }
+      (output.close)()
+    })
+    match @stdout.write_via_stream2(write) {
+      Ok(_) => Ok(())
+      Err(_) => Err(())
+    }
+  })
 }

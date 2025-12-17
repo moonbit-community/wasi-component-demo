@@ -1,1 +1,7 @@
-{ "import": [{ "path" : "peter-jerry-ye/demo/ffi", "alias" : "ffi" }] }
+{ "import": [
+    {
+      "path": "peter-jerry-ye/demo/ffi",
+      "alias": "ffi"
+    },
+    "peter-jerry-ye/demo/interface/wasi/cli/stdout"
+  ] }

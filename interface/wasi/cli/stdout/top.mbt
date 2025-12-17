@@ -42,25 +42,30 @@ pub async fn write_via_stream2(
   data : @ffi.StreamWrite[Byte],
 ) -> Result[Unit, @types.ErrorCode] {
   let handle = wasmImportBytestreamNew()
-  let r = (handle >> 32).to_uint().reinterpret_as_int()
-  let w = (handle & 0xffffffff).to_uint().reinterpret_as_int()
+  let w = (handle >> 32).to_uint().reinterpret_as_int()
+  let r = (handle & 0xffffffff).to_uint().reinterpret_as_int()
+  let mut dropped = false
   data.put_stream(@ffi.StreamW::{
     write: data => if data.length() > 0 {
       let bytes = FixedArray::from_array(data)
       let ptr = @ffi.bytes2ptr(bytes)
       defer @ffi.free(ptr)
-      let (progress, dropped) = @ffi.suspend_for_stream_write(
+      let (progress, should_drop) = @ffi.suspend_for_stream_write(
         w,
         wasmImportBytestreamWrite(w, ptr, data.length()),
       )
-      if dropped {
+      if should_drop && !dropped {
         wasmImportBytestreamDropWritable(w)
+        dropped = true
       }
       progress
     } else {
       0
     },
-    close: () => wasmImportBytestreamDropWritable(w),
+    close: () => if !dropped {
+      wasmImportBytestreamDropWritable(w)
+      dropped = true
+    },
   })
   let result_ptr = @ffi.malloc(2 * 1)
   defer @ffi.free(result_ptr)
