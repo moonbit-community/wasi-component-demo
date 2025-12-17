@@ -4,8 +4,8 @@
 /// Run the program.
 pub async fn run() -> Result[Unit, Unit] {
   @ffi.with_task_group(task_group => {
-    let write : @ffi.StreamWrite[Byte] = Default::default()
-    let write2 : @ffi.StreamWrite[Byte] = Default::default()
+    let write : @ffi.OutStream[Byte] = Default::default()
+    let write2 : @ffi.OutStream[Byte] = Default::default()
     task_group.spawn_bg(() => {
       @monotonicClock.wait_for(1000000000)
       let output = write.get_stream()

@@ -14,13 +14,13 @@ pub(all) struct StreamW[X] {
 }
 
 ///|
-struct StreamWrite[X] {
+struct OutStream[X] {
   mut stream : StreamW[X]?
   mut coroutine : Coroutine?
 } derive(Default)
 
 ///|
-pub async fn[X] StreamWrite::get_stream(self : StreamWrite[X]) -> StreamW[X] {
+pub async fn[X] OutStream::get_stream(self : OutStream[X]) -> StreamW[X] {
   if self.stream is Some(s) {
     return s
   } else {
@@ -39,8 +39,8 @@ pub async fn[X] StreamWrite::get_stream(self : StreamWrite[X]) -> StreamW[X] {
 }
 
 ///|
-pub async fn[X] StreamWrite::put_stream(
-  self : StreamWrite[X],
+pub async fn[X] OutStream::put_stream(
+  self : OutStream[X],
   stream : StreamW[X],
 ) -> Unit {
   self.stream = Some(stream)

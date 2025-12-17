@@ -39,7 +39,7 @@ pub async fn write_via_stream(
 
 ///|
 pub async fn write_via_stream2(
-  data : @ffi.StreamWrite[Byte],
+  data : @ffi.OutStream[Byte],
 ) -> Result[Unit, @types.ErrorCode] {
   let handle = wasmImportBytestreamNew()
   let w = (handle >> 32).to_uint().reinterpret_as_int()
