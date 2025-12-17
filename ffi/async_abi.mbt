@@ -297,10 +297,10 @@ pub fn context_set(task : Int) = "$root" "[context-set-0]"
 pub fn context_get() -> Int = "$root" "[context-get-0]"
 
 ///|
-fn tls_set(tls : Int) = "$root" "[context-set-1]"
+fn tls_set(tls : Int) = "$root" "[context-set-0]"
 
 ///|
-fn tls_get() -> Int = "$root" "[context-get-1]"
+fn tls_get() -> Int = "$root" "[context-get-0]"
 
 ///|
 pub fn task_cancel() = "[export]$root" "[task-cancel]"

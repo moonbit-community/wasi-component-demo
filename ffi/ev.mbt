@@ -31,7 +31,7 @@ fn current_waitableset() -> WaitableSet {
 }
 
 ///|
-pub fn with_waitableset(f : async () -> Unit) -> Unit {
+pub fn with_waitableset(f : async () -> Unit) -> Int {
   let waitable_set = WaitableSet::new()
   tls_set(waitable_set.0)
   let coro = spawn(async fn() -> Unit {
@@ -40,6 +40,14 @@ pub fn with_waitableset(f : async () -> Unit) -> Unit {
   })
   ev.tasks.set(waitable_set, coro)
   ev.finished.set(waitable_set, false)
+  reschedule()
+  if ev.finished.get(waitable_set) is Some(true) {
+    ev.tasks.remove(waitable_set)
+    ev.finished.remove(waitable_set)
+    return CallbackCode::Completed.encode()
+  } else {
+    return CallbackCode::Wait(waitable_set.0).encode()
+  }
 }
 
 ///|

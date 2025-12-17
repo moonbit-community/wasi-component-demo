@@ -3,5 +3,5 @@
 ///|
 /// Run the program.
 pub async fn run() -> Result[Unit, Unit] {
-  ...
+  Ok(())
 }

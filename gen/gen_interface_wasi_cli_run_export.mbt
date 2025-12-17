@@ -2,29 +2,7 @@
 
 ///|
 pub fn wasmExportAsyncRun() -> Int {
-  let task = @ffi.current_task()
-  let _ = task.with_waitable_set(fn(task) {
-    let return_result : Ref[Result[Unit, Unit]?] = Ref::new(None)
-    task.wait(fn() { return_result.val = Some(@run.run()) })
-    for {
-      if task.no_wait() && return_result.val is Some(return_result) {
-        @run.run_task_return(return_result)
-        break
-      } else {
-        @ffi.suspend() catch {
-          _ => @ffi.task_cancel()
-        }
-      }
-    }
-  })
-  if task.is_fail() is Some(@ffi.Cancelled::Cancelled) {
-    @ffi.task_cancel()
-    return @ffi.CallbackCode::Completed.encode()
-  }
-  if task.is_done() {
-    return @ffi.CallbackCode::Completed.encode()
-  }
-  return @ffi.CallbackCode::Wait(task.handle()).encode()
+  @ffi.with_waitableset(() => @run.run_task_return(@run.run()))
 }
 
 ///|
@@ -33,5 +11,5 @@ pub fn wasmExportworldCliAsyncAsyncRun(
   waitable : Int,
   code : Int,
 ) -> Int {
-  @ffi.callback(event_raw, waitable, code)
+  @ffi.cb(event_raw, waitable, code)
 }
