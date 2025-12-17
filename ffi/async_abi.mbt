@@ -13,7 +13,7 @@ priv enum SubTaskState {
   Returned = 2
   Cancelled_before_started = 3
   Cancelled_before_returned = 4
-} derive(Eq, Show)
+}
 
 ///|
 fn SubTaskState::from(int : Int) -> SubTaskState {
@@ -73,9 +73,6 @@ fn EventCode::from(int : Int) -> EventCode {
 }
 
 ///|
-type EventTuple = (EventCode, Int, Int)
-
-///|
 priv enum Events {
   None
   Subtask(Int, SubTaskState)
@@ -84,7 +81,7 @@ priv enum Events {
   FutureRead(Int, FutureReadResult)
   FutureWrite(Int, FutureWriteResult)
   TaskCancelled
-} derive(Eq, Show)
+}
 
 ///|
 fn Events::new(code : EventCode, i : Int, j : Int) -> Events {
@@ -117,7 +114,7 @@ fn WaitableSet::drop(self : Self) -> Unit {
 }
 
 ///|
-fn WaitableSet::wait(self : Self) -> Events {
+fn WaitableSet::_wait(self : Self) -> Events {
   let return_area = malloc(8)
   defer free(return_area)
   let event_code = EventCode::from(waitable_set_wait(self.0, return_area))
@@ -127,7 +124,7 @@ fn WaitableSet::wait(self : Self) -> Events {
 }
 
 ///|
-fn WaitableSet::poll(self : Self) -> Events {
+fn WaitableSet::_poll(self : Self) -> Events {
   let return_area = malloc(8)
   defer free(return_area)
   let event_code = EventCode::from(waitable_set_poll(self.0, return_area))
@@ -144,7 +141,7 @@ fn WaitableSet::poll(self : Self) -> Events {
 priv enum FutureReadResult {
   Completed = 0
   Cancelled = 1
-} derive(Eq, Show)
+}
 
 ///|
 fn FutureReadResult::from(int : Int) -> FutureReadResult {
@@ -160,7 +157,7 @@ priv enum FutureWriteResult {
   Completed = 0
   Dropped = 1
   Cancelled = 2
-} derive(Eq, Show)
+}
 
 ///|
 fn FutureWriteResult::from(int : Int) -> FutureWriteResult {
@@ -180,7 +177,7 @@ fn FutureWriteResult::from(int : Int) -> FutureWriteResult {
 priv struct StreamResult {
   progress : Int
   copy_result : CopyResult
-} derive(Eq, Show)
+}
 
 ///|
 fn StreamResult::from(int : Int) -> StreamResult {

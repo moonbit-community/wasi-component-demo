@@ -44,6 +44,7 @@ pub fn with_waitableset(f : async () -> Unit) -> Int {
   if ev.finished.get(waitable_set) is Some(true) {
     ev.tasks.remove(waitable_set)
     ev.finished.remove(waitable_set)
+    waitable_set.drop()
     return CallbackCode::Completed.encode()
   } else {
     return CallbackCode::Wait(waitable_set.0).encode()
@@ -62,6 +63,7 @@ pub fn cb(event : Int, waitable_id : Int, code : Int) -> Int {
       if ev.finished.get(waitable_set) is None {
         ev.tasks.remove(waitable_set)
         ev.finished.remove(waitable_set)
+        waitable_set.drop()
         task_cancel()
         return CallbackCode::Completed.encode()
       } else {
@@ -78,6 +80,7 @@ pub fn cb(event : Int, waitable_id : Int, code : Int) -> Int {
       if ev.finished.get(waitable_set) is None {
         ev.tasks.remove(waitable_set)
         ev.finished.remove(waitable_set)
+        waitable_set.drop()
         return CallbackCode::Completed.encode()
       } else {
         return CallbackCode::Wait(waitable_set.0).encode()
