@@ -2,7 +2,10 @@
 
 ///|
 pub fn wasmExportAsyncRun() -> Int {
-  @ffi.with_waitableset(() => @run.run_task_return(@run.run()))
+  @ffi.with_waitableset(() => @ffi.with_task_group(task_group => task_group.spawn_bg(() => @run.run_task_return(
+      @run.run(task_group),
+    ),
+  )))
 }
 
 ///|

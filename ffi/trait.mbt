@@ -39,7 +39,7 @@ pub async fn[X] OutStream::get_stream(self : OutStream[X]) -> StreamW[X] {
 }
 
 ///|
-pub async fn[X] OutStream::put_stream(
+pub fn[X] OutStream::put_stream(
   self : OutStream[X],
   stream : StreamW[X],
 ) -> Unit {

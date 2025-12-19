@@ -2,12 +2,13 @@
 
 ///|
 /// Run the program.
-pub async fn run() -> Result[Unit, Unit] {
+pub async fn run(background : @ffi.TaskGroup[Unit]) -> Result[Unit, Unit] {
   @ffi.with_task_group(task_group => {
     let write : @ffi.OutStream[Byte] = Default::default()
     let write2 : @ffi.OutStream[Byte] = Default::default()
-    task_group.spawn_bg(() => {
-      @monotonicClock.wait_for(1000000000)
+    background.spawn_bg(() => {
+      // @monotonicClock.wait_for(0)
+      @monotonicClock.wait_for(1000)
       let output = write.get_stream()
       let mut out = @encoding/utf8.encode("Hello, World!\n").to_array()[:]
       while !(out is []) {
@@ -16,7 +17,7 @@ pub async fn run() -> Result[Unit, Unit] {
       }
       (output.close)()
     })
-    task_group.spawn_bg(() => ignore(@stdout.write_via_stream2(write)))
+    background.spawn_bg(() => ignore(@stdout.write_via_stream2(write)))
     task_group.spawn_bg(() => {
       let output = write2.get_stream()
       let mut out = @encoding/utf8.encode("Hello, Wow!\n").to_array()[:]
