@@ -214,11 +214,11 @@ pub async fn suspend_for_stream_read(idx : Int, val : Int) -> (Int, Bool) {
     StreamResult::from(val)
   }
   match copy_result {
-    Completed => return (progress, true)
-    Dropped => return (progress, false)
+    Completed => return (progress, false)
+    Dropped => return (progress, true)
     Cancelled =>
       if progress > 0 {
-        return (progress, true)
+        return (progress, false)
       } else {
         raise StreamReadCancelled
       }
