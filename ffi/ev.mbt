@@ -60,7 +60,7 @@ pub fn cb(event : Int, waitable_id : Int, code : Int) -> Int {
       guard ev.tasks.get(waitable_set) is Some(coro)
       coro.cancel()
       reschedule()
-      if ev.finished.get(waitable_set) is None {
+      if ev.finished.get(waitable_set) is Some(true) {
         ev.tasks.remove(waitable_set)
         ev.finished.remove(waitable_set)
         waitable_set.drop()
@@ -77,7 +77,7 @@ pub fn cb(event : Int, waitable_id : Int, code : Int) -> Int {
       subscriber.event = Some(events)
       subscriber.coro.wake()
       reschedule()
-      if ev.finished.get(waitable_set) is None {
+      if ev.finished.get(waitable_set) is Some(true) {
         ev.tasks.remove(waitable_set)
         ev.finished.remove(waitable_set)
         waitable_set.drop()
