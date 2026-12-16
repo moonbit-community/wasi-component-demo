@@ -12,15 +12,13 @@ pub async fn resolve_addresses(String) -> Result[Array[@types.IpAddress], ErrorC
 
 // Types and methods
 pub(all) enum ErrorCode {
-  UNKNOWN
-  ACCESS_DENIED
-  INVALID_ARGUMENT
-  NAME_UNRESOLVABLE
-  TEMPORARY_RESOLVER_FAILURE
-  PERMANENT_RESOLVER_FAILURE
+  AccessDenied
+  InvalidArgument
+  NameUnresolvable
+  TemporaryResolverFailure
+  PermanentResolverFailure
+  Other(String?)
 }
-pub fn ErrorCode::from(Int32) -> Self
-pub fn ErrorCode::ordinal(Self) -> Int32
 
 // Type aliases
 

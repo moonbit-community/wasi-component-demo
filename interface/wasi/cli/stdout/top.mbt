@@ -9,38 +9,13 @@
 ///
 /// Otherwise if there is an error the readable end of the stream will be
 /// dropped and this function will return an error-code.
-pub async fn write_via_stream(
+pub fn write_via_stream(
   data : @async-core.Stream[Byte],
-) -> Result[Unit, @types.ErrorCode] {
-  let lower_arg = wasmWasiCliStdout030Rc20250916WriteViaStreamStream0StreamLower(
-    data,
-  )
-  let result_ptr = mbt_ffi_malloc(2 * 1)
-  defer mbt_ffi_free(result_ptr)
-
-  let subtask_code = wasmImportWriteViaStream(lower_arg, result_ptr)
-  @async-core.suspend_for_subtask(
-    subtask_code,
-    fn(before_started) {
-      if before_started {
-        let result = wasmWasiCliStdout030Rc20250916WriteViaStreamStream0StreamLift(
-          lower_arg,
-        )
-        result.drop_sync()
-      } else {
-        wasmWasiCliStdout030Rc20250916WriteViaStreamStream0StreamCommit(
-          lower_arg,
-        )
-      }
-    },
-    fn() {  },
-  )
-
-  let lifted = match mbt_ffi_load8_u(result_ptr + 0) {
-    0 => Result::Ok(())
-    1 => Result::Err(@types.ErrorCode::from(mbt_ffi_load8_u(result_ptr + 1)))
-    _ => panic()
-  }
-
-  lifted
+) -> @async-core.Future[Result[Unit, @types.ErrorCode]] {
+  let lower_arg = wasmWasiCliStdout033WriteViaStreamStream0StreamLower(data)
+  let result : Int32 = wasmImportWriteViaStream(lower_arg)
+  wasmWasiCliStdout033WriteViaStreamStream0StreamCommit(lower_arg)
+  let result1 = wasmWasiCliStdout033WriteViaStreamFuture1FutureLift(result)
+  let ret = result1
+  return ret
 }

@@ -1,6 +1,6 @@
 import {
   "moonbit-community/async_wasi_cli/async-core",
-  "moonbit-community/async_wasi_cli/interface/wasi/clocks/wall-clock",
+  "moonbit-community/async_wasi_cli/interface/wasi/clocks/system-clock",
 }
 
 warnings = "-44"

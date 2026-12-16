@@ -3,7 +3,7 @@ package "moonbit-community/async_wasi_cli/interface/wasi/filesystem/types"
 
 import {
   "moonbit-community/async_wasi_cli/async-core",
-  "moonbit-community/async_wasi_cli/interface/wasi/clocks/wall-clock",
+  "moonbit-community/async_wasi_cli/interface/wasi/clocks/system-clock",
 }
 
 // Values
@@ -24,7 +24,7 @@ pub fn Advice::ordinal(Self) -> Int32
 
 pub(all) struct Descriptor(Int32)
 pub async fn Descriptor::advise(Self, UInt64, UInt64, Advice) -> Result[Unit, ErrorCode]
-pub async fn Descriptor::append_via_stream(Self, @async-core.Stream[Byte]) -> Result[Unit, ErrorCode]
+pub fn Descriptor::append_via_stream(Self, @async-core.Stream[Byte]) -> @async-core.Future[Result[Unit, ErrorCode]]
 pub async fn Descriptor::create_directory_at(Self, String) -> Result[Unit, ErrorCode]
 pub fn Descriptor::drop(Self) -> Unit
 pub async fn Descriptor::get_flags(Self) -> Result[DescriptorFlags, ErrorCode]
@@ -34,7 +34,7 @@ pub async fn Descriptor::link_at(Self, PathFlags, String, Self, String) -> Resul
 pub async fn Descriptor::metadata_hash(Self) -> Result[MetadataHashValue, ErrorCode]
 pub async fn Descriptor::metadata_hash_at(Self, PathFlags, String) -> Result[MetadataHashValue, ErrorCode]
 pub async fn Descriptor::open_at(Self, PathFlags, String, OpenFlags, DescriptorFlags) -> Result[Self, ErrorCode]
-pub async fn Descriptor::read_directory(Self) -> (@async-core.Stream[DirectoryEntry], @async-core.Future[Result[Unit, ErrorCode]])
+pub fn Descriptor::read_directory(Self) -> (@async-core.Stream[DirectoryEntry], @async-core.Future[Result[Unit, ErrorCode]])
 pub fn Descriptor::read_via_stream(Self, UInt64) -> (@async-core.Stream[Byte], @async-core.Future[Result[Unit, ErrorCode]])
 pub async fn Descriptor::readlink_at(Self, String) -> Result[String, ErrorCode]
 pub async fn Descriptor::remove_directory_at(Self, String) -> Result[Unit, ErrorCode]
@@ -48,7 +48,7 @@ pub async fn Descriptor::symlink_at(Self, String, String) -> Result[Unit, ErrorC
 pub async fn Descriptor::sync(Self) -> Result[Unit, ErrorCode]
 pub async fn Descriptor::sync_data(Self) -> Result[Unit, ErrorCode]
 pub async fn Descriptor::unlink_file_at(Self, String) -> Result[Unit, ErrorCode]
-pub async fn Descriptor::write_via_stream(Self, @async-core.Stream[Byte], UInt64) -> Result[Unit, ErrorCode]
+pub fn Descriptor::write_via_stream(Self, @async-core.Stream[Byte], UInt64) -> @async-core.Future[Result[Unit, ErrorCode]]
 
 pub(all) struct DescriptorFlags(Byte)
 pub fn DescriptorFlags::default() -> Self
@@ -69,23 +69,21 @@ pub(all) struct DescriptorStat {
   type_ : DescriptorType
   link_count : UInt64
   size : UInt64
-  data_access_timestamp : @wall-clock.Datetime?
-  data_modification_timestamp : @wall-clock.Datetime?
-  status_change_timestamp : @wall-clock.Datetime?
+  data_access_timestamp : @system-clock.Instant?
+  data_modification_timestamp : @system-clock.Instant?
+  status_change_timestamp : @system-clock.Instant?
 }
 
 pub(all) enum DescriptorType {
-  UNKNOWN
-  BLOCK_DEVICE
-  CHARACTER_DEVICE
-  DIRECTORY
-  FIFO
-  SYMBOLIC_LINK
-  REGULAR_FILE
-  SOCKET
+  BlockDevice
+  CharacterDevice
+  Directory
+  Fifo
+  SymbolicLink
+  RegularFile
+  Socket
+  Other(String?)
 }
-pub fn DescriptorType::from(Int32) -> Self
-pub fn DescriptorType::ordinal(Self) -> Int32
 
 pub(all) struct DirectoryEntry {
   type_ : DescriptorType
@@ -93,45 +91,44 @@ pub(all) struct DirectoryEntry {
 }
 
 pub(all) enum ErrorCode {
-  ACCESS
-  ALREADY
-  BAD_DESCRIPTOR
-  BUSY
-  DEADLOCK
-  QUOTA
-  EXIST
-  FILE_TOO_LARGE
-  ILLEGAL_BYTE_SEQUENCE
-  IN_PROGRESS
-  INTERRUPTED
-  INVALID
-  IO
-  IS_DIRECTORY
-  LOOP
-  TOO_MANY_LINKS
-  MESSAGE_SIZE
-  NAME_TOO_LONG
-  NO_DEVICE
-  NO_ENTRY
-  NO_LOCK
-  INSUFFICIENT_MEMORY
-  INSUFFICIENT_SPACE
-  NOT_DIRECTORY
-  NOT_EMPTY
-  NOT_RECOVERABLE
-  UNSUPPORTED
-  NO_TTY
-  NO_SUCH_DEVICE
-  OVERFLOW
-  NOT_PERMITTED
-  PIPE
-  READ_ONLY
-  INVALID_SEEK
-  TEXT_FILE_BUSY
-  CROSS_DEVICE
+  Access
+  Already
+  BadDescriptor
+  Busy
+  Deadlock
+  Quota
+  Exist
+  FileTooLarge
+  IllegalByteSequence
+  InProgress
+  Interrupted
+  Invalid
+  Io
+  IsDirectory
+  Loop
+  TooManyLinks
+  MessageSize
+  NameTooLong
+  NoDevice
+  NoEntry
+  NoLock
+  InsufficientMemory
+  InsufficientSpace
+  NotDirectory
+  NotEmpty
+  NotRecoverable
+  Unsupported
+  NoTty
+  NoSuchDevice
+  Overflow
+  NotPermitted
+  Pipe
+  ReadOnly
+  InvalidSeek
+  TextFileBusy
+  CrossDevice
+  Other(String?)
 }
-pub fn ErrorCode::from(Int32) -> Self
-pub fn ErrorCode::ordinal(Self) -> Int32
 
 pub(all) struct MetadataHashValue {
   lower : UInt64
@@ -141,7 +138,7 @@ pub(all) struct MetadataHashValue {
 pub(all) enum NewTimestamp {
   NoChange
   Now
-  Timestamp(@wall-clock.Datetime)
+  Timestamp(@system-clock.Instant)
 }
 
 pub(all) struct OpenFlags(Byte)

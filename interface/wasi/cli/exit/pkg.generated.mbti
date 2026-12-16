@@ -4,6 +4,8 @@ package "moonbit-community/async_wasi_cli/interface/wasi/cli/exit"
 // Values
 pub fn exit(Result[Unit, Unit]) -> Unit
 
+pub fn exit_with_code(Byte) -> Unit
+
 // Errors
 
 // Types and methods

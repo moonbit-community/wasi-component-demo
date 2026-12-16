@@ -1,7 +1,6 @@
-package peter-jerry-ye:demo@0.3.0-rc-2025-09-16;
+package peter-jerry-ye:demo@0.3.3;
 
 world cli {
-  include wasi:http/imports@0.3.0-rc-2025-09-16;
-  include wasi:cli/imports@0.3.0-rc-2025-09-16;
-  export wasi:cli/run@0.3.0-rc-2025-09-16;
+  include wasi:cli/command@0.3.3;
+  import wasi:http/client@0.3.3;
 }

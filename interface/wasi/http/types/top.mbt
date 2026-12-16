@@ -96,6 +96,8 @@ pub(all) enum HeaderError {
   InvalidSyntax
   Forbidden
   Immutable
+  SizeExceeded
+  Other(String?)
 }
 
 ///|
@@ -104,6 +106,7 @@ pub(all) enum HeaderError {
 pub(all) enum RequestOptionsError {
   NotSupported
   Immutable
+  Other(String?)
 }
 
 ///|
@@ -120,8 +123,13 @@ pub(all) enum RequestOptionsError {
 ///
 /// A `fields` resource should store `field-name`s and `field-value`s in their
 /// original casing used to construct or mutate the `fields` resource. The `fields`
-/// resource should use that original casing when serializing the fields for
-/// transport or when returning them from a method.
+/// resource should use that original casing when returning them from a method.
+/// The `fields` resource may use a different casing when serializing the value
+/// for transmission, as doing so may improve encoding efficiency.
+///
+/// Implementations may impose limits on individual field values and on total
+/// aggregate field section size. Operations that would exceed these limits
+/// fail with `header-error.size-exceeded`
 pub(all) struct Fields(Int32)
 
 ///|
@@ -194,7 +202,8 @@ pub fn Fields::fields() -> Fields {
 /// well-formed, so they are represented as a raw list of bytes.
 ///
 /// An error result will be returned if any header or value was
-/// syntactically invalid, or if a header was forbidden.
+/// syntactically invalid, if a header was forbidden, or if the
+/// entries would exceed an implementation size limit.
 pub fn Fields::from_list(
   entries : Array[(String, FixedArray[Byte])],
 ) -> Result[Fields, HeaderError] {
@@ -216,24 +225,41 @@ pub fn Fields::from_list(
     cleanup_list.push(ptr)
     cleanup_list.push(ptr0)
   }
-  let return_area = mbt_ffi_malloc(8)
+  let return_area = mbt_ffi_malloc(20)
   wasmImportStaticFieldsFromList(address, entries.length(), return_area)
 
-  let lifted1 = match mbt_ffi_load8_u(return_area + 0) {
+  let lifted2 = match mbt_ffi_load8_u(return_area + 0) {
     0 => Result::Ok(Fields::Fields(mbt_ffi_load32(return_area + 4)))
     1 => {
-      let lifted = match mbt_ffi_load8_u(return_area + 4) {
+      let lifted1 = match mbt_ffi_load8_u(return_area + 4) {
         0 => HeaderError::InvalidSyntax
         1 => HeaderError::Forbidden
         2 => HeaderError::Immutable
+        3 => HeaderError::SizeExceeded
+        4 => {
+          let lifted : String? = match mbt_ffi_load8_u(return_area + 8) {
+            0 => Option::None
+            1 => {
+              let result = mbt_ffi_ptr2str(
+                mbt_ffi_load32(return_area + 12),
+                mbt_ffi_load32(return_area + 16),
+              )
+
+              Option::Some(result)
+            }
+            _ => panic()
+          }
+
+          HeaderError::Other(lifted)
+        }
         _ => panic()
       }
 
-      Result::Err(lifted)
+      Result::Err(lifted1)
     }
     _ => panic()
   }
-  let ret = lifted1
+  let ret = lifted2
   mbt_ffi_free(address)
   mbt_ffi_free(return_area)
 
@@ -289,6 +315,9 @@ pub fn Fields::has(self : Fields, name : String) -> Bool {
 /// name, if they have been set.
 ///
 /// Fails with `header-error.immutable` if the `fields` are immutable.
+///
+/// Fails with `header-error.size-exceeded` if the name or values would
+/// exceed an implementation-defined size limit.
 pub fn Fields::set(
   self : Fields,
   name : String,
@@ -311,7 +340,7 @@ pub fn Fields::set(
     mbt_ffi_store32(iter_base + 0, ptr0)
     cleanup_list.push(ptr0)
   }
-  let return_area = mbt_ffi_malloc(2)
+  let return_area = mbt_ffi_malloc(20)
   wasmImportMethodFieldsSet(
     handle,
     ptr,
@@ -321,21 +350,38 @@ pub fn Fields::set(
     return_area,
   )
 
-  let lifted1 = match mbt_ffi_load8_u(return_area + 0) {
+  let lifted2 = match mbt_ffi_load8_u(return_area + 0) {
     0 => Result::Ok(())
     1 => {
-      let lifted = match mbt_ffi_load8_u(return_area + 1) {
+      let lifted1 = match mbt_ffi_load8_u(return_area + 4) {
         0 => HeaderError::InvalidSyntax
         1 => HeaderError::Forbidden
         2 => HeaderError::Immutable
+        3 => HeaderError::SizeExceeded
+        4 => {
+          let lifted : String? = match mbt_ffi_load8_u(return_area + 8) {
+            0 => Option::None
+            1 => {
+              let result = mbt_ffi_ptr2str(
+                mbt_ffi_load32(return_area + 12),
+                mbt_ffi_load32(return_area + 16),
+              )
+
+              Option::Some(result)
+            }
+            _ => panic()
+          }
+
+          HeaderError::Other(lifted)
+        }
         _ => panic()
       }
 
-      Result::Err(lifted)
+      Result::Err(lifted1)
     }
     _ => panic()
   }
-  let ret = lifted1
+  let ret = lifted2
   mbt_ffi_free(ptr)
   mbt_ffi_free(address)
   mbt_ffi_free(return_area)
@@ -356,24 +402,41 @@ pub fn Fields::delete(
   let Fields(handle) = self
 
   let ptr = mbt_ffi_str2ptr(name)
-  let return_area = mbt_ffi_malloc(2)
+  let return_area = mbt_ffi_malloc(20)
   wasmImportMethodFieldsDelete(handle, ptr, name.length(), return_area)
 
-  let lifted0 = match mbt_ffi_load8_u(return_area + 0) {
+  let lifted1 = match mbt_ffi_load8_u(return_area + 0) {
     0 => Result::Ok(())
     1 => {
-      let lifted = match mbt_ffi_load8_u(return_area + 1) {
+      let lifted0 = match mbt_ffi_load8_u(return_area + 4) {
         0 => HeaderError::InvalidSyntax
         1 => HeaderError::Forbidden
         2 => HeaderError::Immutable
+        3 => HeaderError::SizeExceeded
+        4 => {
+          let lifted : String? = match mbt_ffi_load8_u(return_area + 8) {
+            0 => Option::None
+            1 => {
+              let result = mbt_ffi_ptr2str(
+                mbt_ffi_load32(return_area + 12),
+                mbt_ffi_load32(return_area + 16),
+              )
+
+              Option::Some(result)
+            }
+            _ => panic()
+          }
+
+          HeaderError::Other(lifted)
+        }
         _ => panic()
       }
 
-      Result::Err(lifted)
+      Result::Err(lifted0)
     }
     _ => panic()
   }
-  let ret = lifted0
+  let ret = lifted1
   mbt_ffi_free(ptr)
   mbt_ffi_free(return_area)
   return ret
@@ -393,10 +456,10 @@ pub fn Fields::get_and_delete(
   let Fields(handle) = self
 
   let ptr = mbt_ffi_str2ptr(name)
-  let return_area = mbt_ffi_malloc(12)
+  let return_area = mbt_ffi_malloc(20)
   wasmImportMethodFieldsGetAndDelete(handle, ptr, name.length(), return_area)
 
-  let lifted0 = match mbt_ffi_load8_u(return_area + 0) {
+  let lifted2 = match mbt_ffi_load8_u(return_area + 0) {
     0 => {
       let array : Array[FixedArray[Byte]] = []
       for index = 0; index < mbt_ffi_load32(return_area + 8); index = index + 1 {
@@ -414,18 +477,35 @@ pub fn Fields::get_and_delete(
       Result::Ok(array)
     }
     1 => {
-      let lifted = match mbt_ffi_load8_u(return_area + 4) {
+      let lifted1 = match mbt_ffi_load8_u(return_area + 4) {
         0 => HeaderError::InvalidSyntax
         1 => HeaderError::Forbidden
         2 => HeaderError::Immutable
+        3 => HeaderError::SizeExceeded
+        4 => {
+          let lifted : String? = match mbt_ffi_load8_u(return_area + 8) {
+            0 => Option::None
+            1 => {
+              let result0 = mbt_ffi_ptr2str(
+                mbt_ffi_load32(return_area + 12),
+                mbt_ffi_load32(return_area + 16),
+              )
+
+              Option::Some(result0)
+            }
+            _ => panic()
+          }
+
+          HeaderError::Other(lifted)
+        }
         _ => panic()
       }
 
-      Result::Err(lifted)
+      Result::Err(lifted1)
     }
     _ => panic()
   }
-  let ret = lifted0
+  let ret = lifted2
   mbt_ffi_free(ptr)
   mbt_ffi_free(return_area)
   return ret
@@ -436,6 +516,9 @@ pub fn Fields::get_and_delete(
 /// values for that name.
 ///
 /// Fails with `header-error.immutable` if the `fields` are immutable.
+///
+/// Fails with `header-error.size-exceeded` if the value would exceed
+/// an implementation-defined size limit.
 pub fn Fields::append(
   self : Fields,
   name : String,
@@ -447,7 +530,7 @@ pub fn Fields::append(
 
   let ptr0 = mbt_ffi_bytes2ptr(value)
 
-  let return_area = mbt_ffi_malloc(2)
+  let return_area = mbt_ffi_malloc(20)
   wasmImportMethodFieldsAppend(
     handle,
     ptr,
@@ -457,21 +540,38 @@ pub fn Fields::append(
     return_area,
   )
 
-  let lifted1 = match mbt_ffi_load8_u(return_area + 0) {
+  let lifted2 = match mbt_ffi_load8_u(return_area + 0) {
     0 => Result::Ok(())
     1 => {
-      let lifted = match mbt_ffi_load8_u(return_area + 1) {
+      let lifted1 = match mbt_ffi_load8_u(return_area + 4) {
         0 => HeaderError::InvalidSyntax
         1 => HeaderError::Forbidden
         2 => HeaderError::Immutable
+        3 => HeaderError::SizeExceeded
+        4 => {
+          let lifted : String? = match mbt_ffi_load8_u(return_area + 8) {
+            0 => Option::None
+            1 => {
+              let result = mbt_ffi_ptr2str(
+                mbt_ffi_load32(return_area + 12),
+                mbt_ffi_load32(return_area + 16),
+              )
+
+              Option::Some(result)
+            }
+            _ => panic()
+          }
+
+          HeaderError::Other(lifted)
+        }
         _ => panic()
       }
 
-      Result::Err(lifted)
+      Result::Err(lifted1)
     }
     _ => panic()
   }
-  let ret = lifted1
+  let ret = lifted2
   mbt_ffi_free(ptr)
   mbt_ffi_free(ptr0)
   mbt_ffi_free(return_area)
@@ -559,12 +659,7 @@ pub fn Request::new(
   let (lowered, lowered1) = match contents {
     None => (0, 0)
     Some(payload0) =>
-      (
-        1,
-        wasmWasiHttpTypes030Rc20250916StaticRequestNewStream0StreamLower(
-          payload0,
-        ),
-      )
+      (1, wasmWasiHttpTypes033StaticRequestNewStream0StreamLower(payload0))
   }
 
   let (lowered5, lowered6) = match options {
@@ -579,7 +674,7 @@ pub fn Request::new(
   let lower_arg = handle
   let lower_arg7 = lowered
   let lower_arg8 = lowered1
-  let lower_arg9 = wasmWasiHttpTypes030Rc20250916StaticRequestNewFuture1FutureLower(
+  let lower_arg9 = wasmWasiHttpTypes033StaticRequestNewFuture1FutureLower(
     trailers,
   )
   let lower_arg10 = lowered5
@@ -591,20 +686,17 @@ pub fn Request::new(
 
   match lower_arg7 {
     0 => ()
-    1 =>
-      wasmWasiHttpTypes030Rc20250916StaticRequestNewStream0StreamCommit(
-        lower_arg8,
-      )
+    1 => wasmWasiHttpTypes033StaticRequestNewStream0StreamCommit(lower_arg8)
     _ => panic()
   }
-  wasmWasiHttpTypes030Rc20250916StaticRequestNewFuture1FutureCommit(lower_arg9)
+  wasmWasiHttpTypes033StaticRequestNewFuture1FutureCommit(lower_arg9)
 
   match lower_arg10 {
     0 => ()
     1 => ()
     _ => panic()
   }
-  let result14 = wasmWasiHttpTypes030Rc20250916StaticRequestNewFuture2FutureLift(
+  let result14 = wasmWasiHttpTypes033StaticRequestNewFuture2FutureLift(
     mbt_ffi_load32(return_area + 4),
   )
   let ret = (Request::Request(mbt_ffi_load32(return_area + 0)), result14)
@@ -948,18 +1040,16 @@ pub fn Request::consume_body(
   let Request(handle) = this
   let return_area = mbt_ffi_malloc(8)
   let lower_arg = handle
-  let lower_arg0 = wasmWasiHttpTypes030Rc20250916StaticRequestConsumeBodyFuture0FutureLower(
+  let lower_arg0 = wasmWasiHttpTypes033StaticRequestConsumeBodyFuture0FutureLower(
     res,
   )
   let lower_arg1 = return_area
   wasmImportStaticRequestConsumeBody(lower_arg, lower_arg0, lower_arg1)
-  wasmWasiHttpTypes030Rc20250916StaticRequestConsumeBodyFuture0FutureCommit(
-    lower_arg0,
-  )
-  let result2 = wasmWasiHttpTypes030Rc20250916StaticRequestConsumeBodyStream1StreamLift(
+  wasmWasiHttpTypes033StaticRequestConsumeBodyFuture0FutureCommit(lower_arg0)
+  let result2 = wasmWasiHttpTypes033StaticRequestConsumeBodyStream1StreamLift(
     mbt_ffi_load32(return_area + 0),
   )
-  let result3 = wasmWasiHttpTypes030Rc20250916StaticRequestConsumeBodyFuture2FutureLift(
+  let result3 = wasmWasiHttpTypes033StaticRequestConsumeBodyFuture2FutureLift(
     mbt_ffi_load32(return_area + 4),
   )
   let ret = (result2, result3)
@@ -1006,25 +1096,41 @@ pub fn RequestOptions::set_connect_timeout(
     None => (0, 0L)
     Some(payload0) => (1, payload0.reinterpret_as_int64())
   }
-  let return_area = mbt_ffi_malloc(2)
+  let return_area = mbt_ffi_malloc(20)
   wasmImportMethodRequestOptionsSetConnectTimeout(
     handle, lowered, lowered1, return_area,
   )
 
-  let lifted2 = match mbt_ffi_load8_u(return_area + 0) {
+  let lifted3 = match mbt_ffi_load8_u(return_area + 0) {
     0 => Result::Ok(())
     1 => {
-      let lifted = match mbt_ffi_load8_u(return_area + 1) {
+      let lifted2 = match mbt_ffi_load8_u(return_area + 4) {
         0 => RequestOptionsError::NotSupported
         1 => RequestOptionsError::Immutable
+        2 => {
+          let lifted : String? = match mbt_ffi_load8_u(return_area + 8) {
+            0 => Option::None
+            1 => {
+              let result = mbt_ffi_ptr2str(
+                mbt_ffi_load32(return_area + 12),
+                mbt_ffi_load32(return_area + 16),
+              )
+
+              Option::Some(result)
+            }
+            _ => panic()
+          }
+
+          RequestOptionsError::Other(lifted)
+        }
         _ => panic()
       }
 
-      Result::Err(lifted)
+      Result::Err(lifted2)
     }
     _ => panic()
   }
-  let ret = lifted2
+  let ret = lifted3
   mbt_ffi_free(return_area)
   return ret
 }
@@ -1060,25 +1166,41 @@ pub fn RequestOptions::set_first_byte_timeout(
     None => (0, 0L)
     Some(payload0) => (1, payload0.reinterpret_as_int64())
   }
-  let return_area = mbt_ffi_malloc(2)
+  let return_area = mbt_ffi_malloc(20)
   wasmImportMethodRequestOptionsSetFirstByteTimeout(
     handle, lowered, lowered1, return_area,
   )
 
-  let lifted2 = match mbt_ffi_load8_u(return_area + 0) {
+  let lifted3 = match mbt_ffi_load8_u(return_area + 0) {
     0 => Result::Ok(())
     1 => {
-      let lifted = match mbt_ffi_load8_u(return_area + 1) {
+      let lifted2 = match mbt_ffi_load8_u(return_area + 4) {
         0 => RequestOptionsError::NotSupported
         1 => RequestOptionsError::Immutable
+        2 => {
+          let lifted : String? = match mbt_ffi_load8_u(return_area + 8) {
+            0 => Option::None
+            1 => {
+              let result = mbt_ffi_ptr2str(
+                mbt_ffi_load32(return_area + 12),
+                mbt_ffi_load32(return_area + 16),
+              )
+
+              Option::Some(result)
+            }
+            _ => panic()
+          }
+
+          RequestOptionsError::Other(lifted)
+        }
         _ => panic()
       }
 
-      Result::Err(lifted)
+      Result::Err(lifted2)
     }
     _ => panic()
   }
-  let ret = lifted2
+  let ret = lifted3
   mbt_ffi_free(return_area)
   return ret
 }
@@ -1117,25 +1239,41 @@ pub fn RequestOptions::set_between_bytes_timeout(
     None => (0, 0L)
     Some(payload0) => (1, payload0.reinterpret_as_int64())
   }
-  let return_area = mbt_ffi_malloc(2)
+  let return_area = mbt_ffi_malloc(20)
   wasmImportMethodRequestOptionsSetBetweenBytesTimeout(
     handle, lowered, lowered1, return_area,
   )
 
-  let lifted2 = match mbt_ffi_load8_u(return_area + 0) {
+  let lifted3 = match mbt_ffi_load8_u(return_area + 0) {
     0 => Result::Ok(())
     1 => {
-      let lifted = match mbt_ffi_load8_u(return_area + 1) {
+      let lifted2 = match mbt_ffi_load8_u(return_area + 4) {
         0 => RequestOptionsError::NotSupported
         1 => RequestOptionsError::Immutable
+        2 => {
+          let lifted : String? = match mbt_ffi_load8_u(return_area + 8) {
+            0 => Option::None
+            1 => {
+              let result = mbt_ffi_ptr2str(
+                mbt_ffi_load32(return_area + 12),
+                mbt_ffi_load32(return_area + 16),
+              )
+
+              Option::Some(result)
+            }
+            _ => panic()
+          }
+
+          RequestOptionsError::Other(lifted)
+        }
         _ => panic()
       }
 
-      Result::Err(lifted)
+      Result::Err(lifted2)
     }
     _ => panic()
   }
-  let ret = lifted2
+  let ret = lifted3
   mbt_ffi_free(return_area)
   return ret
 }
@@ -1174,18 +1312,13 @@ pub fn Response::new(
   let (lowered, lowered1) = match contents {
     None => (0, 0)
     Some(payload0) =>
-      (
-        1,
-        wasmWasiHttpTypes030Rc20250916StaticResponseNewStream0StreamLower(
-          payload0,
-        ),
-      )
+      (1, wasmWasiHttpTypes033StaticResponseNewStream0StreamLower(payload0))
   }
   let return_area = mbt_ffi_malloc(8)
   let lower_arg = handle
   let lower_arg2 = lowered
   let lower_arg3 = lowered1
-  let lower_arg4 = wasmWasiHttpTypes030Rc20250916StaticResponseNewFuture1FutureLower(
+  let lower_arg4 = wasmWasiHttpTypes033StaticResponseNewFuture1FutureLower(
     trailers,
   )
   let lower_arg5 = return_area
@@ -1195,14 +1328,11 @@ pub fn Response::new(
 
   match lower_arg2 {
     0 => ()
-    1 =>
-      wasmWasiHttpTypes030Rc20250916StaticResponseNewStream0StreamCommit(
-        lower_arg3,
-      )
+    1 => wasmWasiHttpTypes033StaticResponseNewStream0StreamCommit(lower_arg3)
     _ => panic()
   }
-  wasmWasiHttpTypes030Rc20250916StaticResponseNewFuture1FutureCommit(lower_arg4)
-  let result7 = wasmWasiHttpTypes030Rc20250916StaticResponseNewFuture2FutureLift(
+  wasmWasiHttpTypes033StaticResponseNewFuture1FutureCommit(lower_arg4)
+  let result7 = wasmWasiHttpTypes033StaticResponseNewFuture2FutureLift(
     mbt_ffi_load32(return_area + 4),
   )
   let ret = (Response::Response(mbt_ffi_load32(return_area + 0)), result7)
@@ -1273,18 +1403,16 @@ pub fn Response::consume_body(
   let Response(handle) = this
   let return_area = mbt_ffi_malloc(8)
   let lower_arg = handle
-  let lower_arg0 = wasmWasiHttpTypes030Rc20250916StaticResponseConsumeBodyFuture0FutureLower(
+  let lower_arg0 = wasmWasiHttpTypes033StaticResponseConsumeBodyFuture0FutureLower(
     res,
   )
   let lower_arg1 = return_area
   wasmImportStaticResponseConsumeBody(lower_arg, lower_arg0, lower_arg1)
-  wasmWasiHttpTypes030Rc20250916StaticResponseConsumeBodyFuture0FutureCommit(
-    lower_arg0,
-  )
-  let result2 = wasmWasiHttpTypes030Rc20250916StaticResponseConsumeBodyStream1StreamLift(
+  wasmWasiHttpTypes033StaticResponseConsumeBodyFuture0FutureCommit(lower_arg0)
+  let result2 = wasmWasiHttpTypes033StaticResponseConsumeBodyStream1StreamLift(
     mbt_ffi_load32(return_area + 0),
   )
-  let result3 = wasmWasiHttpTypes030Rc20250916StaticResponseConsumeBodyFuture2FutureLift(
+  let result3 = wasmWasiHttpTypes033StaticResponseConsumeBodyFuture2FutureLift(
     mbt_ffi_load32(return_area + 4),
   )
   let ret = (result2, result3)

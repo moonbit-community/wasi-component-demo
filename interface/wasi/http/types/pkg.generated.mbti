@@ -79,6 +79,8 @@ pub(all) enum HeaderError {
   InvalidSyntax
   Forbidden
   Immutable
+  SizeExceeded
+  Other(String?)
 }
 
 pub(all) enum Method {
@@ -123,6 +125,7 @@ pub fn RequestOptions::set_first_byte_timeout(Self, UInt64?) -> Result[Unit, Req
 pub(all) enum RequestOptionsError {
   NotSupported
   Immutable
+  Other(String?)
 }
 
 pub(all) struct Response(Int32)

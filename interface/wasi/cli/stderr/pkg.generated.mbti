@@ -7,7 +7,7 @@ import {
 }
 
 // Values
-pub async fn write_via_stream(@async-core.Stream[Byte]) -> Result[Unit, @types.ErrorCode]
+pub fn write_via_stream(@async-core.Stream[Byte]) -> @async-core.Future[Result[Unit, @types.ErrorCode]]
 
 // Errors
 

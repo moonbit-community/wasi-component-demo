@@ -1,9 +1,0 @@
-import {
-  "moonbit-community/async_wasi_cli/async-core",
-  "moonbit-community/async_wasi_cli/interface/wasi/cli/stdout",
-  "moonbit-community/async_wasi_cli/interface/wasi/clocks/monotonic-clock",
-}
-
-warnings = "-44"
-
-supported_targets = "wasm"

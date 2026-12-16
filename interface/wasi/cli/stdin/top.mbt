@@ -21,10 +21,10 @@ pub fn read_via_stream() -> (
   let return_area = mbt_ffi_malloc(8)
   let lower_arg = return_area
   wasmImportReadViaStream(lower_arg)
-  let result = wasmWasiCliStdin030Rc20250916ReadViaStreamStream0StreamLift(
+  let result = wasmWasiCliStdin033ReadViaStreamStream0StreamLift(
     mbt_ffi_load32(return_area + 0),
   )
-  let result0 = wasmWasiCliStdin030Rc20250916ReadViaStreamFuture1FutureLift(
+  let result0 = wasmWasiCliStdin033ReadViaStreamFuture1FutureLift(
     mbt_ffi_load32(return_area + 4),
   )
   let ret = (result, result0)

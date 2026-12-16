@@ -1,0 +1,11 @@
+import {
+  "moonbitlang/core/encoding/utf8",
+  "moonbit-community/async_wasi_cli/async-core",
+  "moonbit-community/async_wasi_cli/interface/wasi/cli/stdout",
+  "moonbit-community/async_wasi_cli/interface/wasi/clocks/monotonic-clock",
+  "moonbit-community/async_wasi_cli/interface/wasi/http/types" @http,
+}
+
+warnings = "-44"
+
+supported_targets = "wasm"
