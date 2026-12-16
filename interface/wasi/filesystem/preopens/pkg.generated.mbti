@@ -1,9 +1,9 @@
-// Generated using `moon info`, DON'T EDIT IT
-package "peter-jerry-ye/demo/interface/wasi/filesystem/preopens"
+// Generated file, DON'T EDIT IT
+package "moonbit-community/async_wasi_cli/interface/wasi/filesystem/preopens"
 
-import(
-  "peter-jerry-ye/demo/interface/wasi/filesystem/types"
-)
+import {
+  "moonbit-community/async_wasi_cli/interface/wasi/filesystem/types",
+}
 
 // Values
 pub fn get_directories() -> Array[(@types.Descriptor, String)]
@@ -15,4 +15,3 @@ pub fn get_directories() -> Array[(@types.Descriptor, String)]
 // Type aliases
 
 // Traits
-

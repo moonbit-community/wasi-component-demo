@@ -1,12 +1,8 @@
-// Generated using `moon info`, DON'T EDIT IT
-package "peter-jerry-ye/demo/gen"
+// Generated file, DON'T EDIT IT
+package "moonbit-community/async_wasi_cli/gen"
 
 // Values
-pub fn cabi_realloc(Int, Int, Int, Int) -> Int
-
-pub fn wasmExportAsyncRun() -> Int
-
-pub fn wasmExportworldCliAsyncAsyncRun(Int, Int, Int) -> Int
+pub fn mbt_ffi_cabi_realloc(Int32, Int32, Int32, Int32) -> Int32
 
 // Errors
 
@@ -15,4 +11,3 @@ pub fn wasmExportworldCliAsyncAsyncRun(Int, Int, Int) -> Int
 // Type aliases
 
 // Traits
-

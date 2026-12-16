@@ -1,9 +1,9 @@
-// Generated using `moon info`, DON'T EDIT IT
-package "peter-jerry-ye/demo/interface/wasi/http/handler"
+// Generated file, DON'T EDIT IT
+package "moonbit-community/async_wasi_cli/interface/wasi/http/handler"
 
-import(
-  "peter-jerry-ye/demo/interface/wasi/http/types"
-)
+import {
+  "moonbit-community/async_wasi_cli/interface/wasi/http/types",
+}
 
 // Values
 pub async fn handle(@types.Request) -> Result[@types.Response, @types.ErrorCode]
@@ -15,4 +15,3 @@ pub async fn handle(@types.Request) -> Result[@types.Response, @types.ErrorCode]
 // Type aliases
 
 // Traits
-

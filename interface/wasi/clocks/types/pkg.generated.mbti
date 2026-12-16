@@ -1,5 +1,5 @@
-// Generated using `moon info`, DON'T EDIT IT
-package "peter-jerry-ye/demo/interface/wasi/clocks/types"
+// Generated file, DON'T EDIT IT
+package "moonbit-community/async_wasi_cli/interface/wasi/clocks/types"
 
 // Values
 
@@ -10,4 +10,3 @@ package "peter-jerry-ye/demo/interface/wasi/clocks/types"
 // Type aliases
 
 // Traits
-

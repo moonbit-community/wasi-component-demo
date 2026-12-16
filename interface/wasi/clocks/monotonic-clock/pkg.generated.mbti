@@ -1,0 +1,19 @@
+// Generated file, DON'T EDIT IT
+package "moonbit-community/async_wasi_cli/interface/wasi/clocks/monotonic-clock"
+
+// Values
+pub fn get_resolution() -> UInt64
+
+pub fn now() -> UInt64
+
+pub async fn wait_for(UInt64) -> Unit
+
+pub async fn wait_until(UInt64) -> Unit
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

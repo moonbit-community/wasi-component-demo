@@ -1,5 +1,5 @@
-// Generated using `moon info`, DON'T EDIT IT
-package "peter-jerry-ye/demo/interface/wasi/cli/environment"
+// Generated file, DON'T EDIT IT
+package "moonbit-community/async_wasi_cli/interface/wasi/cli/environment"
 
 // Values
 pub fn get_arguments() -> Array[String]
@@ -15,4 +15,3 @@ pub fn get_initial_cwd() -> String?
 // Type aliases
 
 // Traits
-

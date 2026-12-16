@@ -1,10 +1,12 @@
-// Generated using `moon info`, DON'T EDIT IT
-package "peter-jerry-ye/demo/gen/interface/wasi/cli/run"
+// Generated file, DON'T EDIT IT
+package "moonbit-community/async_wasi_cli/gen/interface/wasi/cli/run"
+
+import {
+  "moonbit-community/async_wasi_cli/async-core",
+}
 
 // Values
-pub async fn run() -> Result[Unit, Unit]
-
-pub fn run_task_return(Result[Unit, Unit]) -> Unit
+pub async fn run(@async-core.TaskGroup[Unit]) -> Result[Unit, Unit]
 
 // Errors
 
@@ -13,4 +15,3 @@ pub fn run_task_return(Result[Unit, Unit]) -> Unit
 // Type aliases
 
 // Traits
-

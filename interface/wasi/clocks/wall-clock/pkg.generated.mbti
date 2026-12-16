@@ -1,0 +1,19 @@
+// Generated file, DON'T EDIT IT
+package "moonbit-community/async_wasi_cli/interface/wasi/clocks/wall-clock"
+
+// Values
+pub fn get_resolution() -> Datetime
+
+pub fn now() -> Datetime
+
+// Errors
+
+// Types and methods
+pub(all) struct Datetime {
+  seconds : UInt64
+  nanoseconds : UInt32
+}
+
+// Type aliases
+
+// Traits

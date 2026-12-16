@@ -1,1 +1,0 @@
-{ "import": [{ "path" : "peter-jerry-ye/demo/ffi", "alias" : "ffi" }, { "path" : "peter-jerry-ye/demo/interface/wasi/sockets/types", "alias" : "types" }] }

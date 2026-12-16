@@ -1,19 +1,21 @@
-// Generated using `moon info`, DON'T EDIT IT
-package "peter-jerry-ye/demo/interface/wasi/http/types"
+// Generated file, DON'T EDIT IT
+package "moonbit-community/async_wasi_cli/interface/wasi/http/types"
 
-import(
-  "peter-jerry-ye/demo/ffi"
-)
+import {
+  "moonbit-community/async_wasi_cli/async-core",
+}
 
 // Values
-pub let static_ffi_future_reader_result_fields_error_code_future_table : @ffi.FutureVTable[Result[Fields?, ErrorCode]]
-
-pub let static_ffi_future_reader_result_unit_error_code_future_table : @ffi.FutureVTable[Result[Unit, ErrorCode]]
-
-pub let static_ffi_stream_reader_byte_stream_table : @ffi.StreamVTable[Byte]
 
 // Errors
-pub(all) suberror ErrorCode {
+
+// Types and methods
+pub(all) struct DnsErrorPayload {
+  rcode : String?
+  info_code : UInt32?
+}
+
+pub(all) enum ErrorCode {
   DnsTimeout
   DnsError(DnsErrorPayload)
   DestinationNotFound
@@ -35,15 +37,15 @@ pub(all) suberror ErrorCode {
   HttpRequestMethodInvalid
   HttpRequestUriInvalid
   HttpRequestUriTooLong
-  HttpRequestHeaderSectionSize(UInt?)
+  HttpRequestHeaderSectionSize(UInt32?)
   HttpRequestHeaderSize(FieldSizePayload?)
-  HttpRequestTrailerSectionSize(UInt?)
+  HttpRequestTrailerSectionSize(UInt32?)
   HttpRequestTrailerSize(FieldSizePayload)
   HttpResponseIncomplete
-  HttpResponseHeaderSectionSize(UInt?)
+  HttpResponseHeaderSectionSize(UInt32?)
   HttpResponseHeaderSize(FieldSizePayload)
   HttpResponseBodySize(UInt64?)
-  HttpResponseTrailerSectionSize(UInt?)
+  HttpResponseTrailerSectionSize(UInt32?)
   HttpResponseTrailerSize(FieldSizePayload)
   HttpResponseTransferCoding(String?)
   HttpResponseContentCoding(String?)
@@ -54,40 +56,13 @@ pub(all) suberror ErrorCode {
   ConfigurationError
   InternalError(String?)
 }
-pub impl Eq for ErrorCode
-pub impl Show for ErrorCode
-
-pub(all) suberror HeaderError {
-  InvalidSyntax
-  Forbidden
-  Immutable
-}
-pub impl Eq for HeaderError
-pub impl Show for HeaderError
-
-pub(all) suberror RequestOptionsError {
-  NotSupported
-  Immutable
-}
-pub impl Eq for RequestOptionsError
-pub impl Show for RequestOptionsError
-
-// Types and methods
-pub(all) struct DnsErrorPayload {
-  rcode : String?
-  info_code : UInt?
-}
-pub impl Eq for DnsErrorPayload
-pub impl Show for DnsErrorPayload
 
 pub(all) struct FieldSizePayload {
   field_name : String?
-  field_size : UInt?
+  field_size : UInt32?
 }
-pub impl Eq for FieldSizePayload
-pub impl Show for FieldSizePayload
 
-pub(all) struct Fields(Int)
+pub(all) struct Fields(Int32)
 pub fn Fields::append(Self, String, FixedArray[Byte]) -> Result[Unit, HeaderError]
 pub fn Fields::clone(Self) -> Self
 pub fn Fields::copy_all(Self) -> Array[(String, FixedArray[Byte])]
@@ -98,11 +73,13 @@ pub fn Fields::from_list(Array[(String, FixedArray[Byte])]) -> Result[Self, Head
 pub fn Fields::get(Self, String) -> Array[FixedArray[Byte]]
 pub fn Fields::get_and_delete(Self, String) -> Result[Array[FixedArray[Byte]], HeaderError]
 pub fn Fields::has(Self, String) -> Bool
-#deprecated
-pub fn Fields::inner(Self) -> Int
 pub fn Fields::set(Self, String, Array[FixedArray[Byte]]) -> Result[Unit, HeaderError]
-pub impl Eq for Fields
-pub impl Show for Fields
+
+pub(all) enum HeaderError {
+  InvalidSyntax
+  Forbidden
+  Immutable
+}
 
 pub(all) enum Method {
   Get
@@ -116,11 +93,9 @@ pub(all) enum Method {
   Patch
   Other(String)
 }
-pub impl Eq for Method
-pub impl Show for Method
 
-pub(all) struct Request(Int)
-pub fn Request::consume_body(Self, @ffi.FutureReader[Result[Unit, ErrorCode]]) -> (@ffi.StreamReader[Byte], @ffi.FutureReader[Result[Fields?, ErrorCode]])
+pub(all) struct Request(Int32)
+pub fn Request::consume_body(Self, @async-core.Future[Result[Unit, ErrorCode]]) -> (@async-core.Stream[Byte], @async-core.Future[Result[Fields?, ErrorCode]])
 pub fn Request::drop(Self) -> Unit
 pub fn Request::get_authority(Self) -> String?
 pub fn Request::get_headers(Self) -> Fields
@@ -128,59 +103,47 @@ pub fn Request::get_method(Self) -> Method
 pub fn Request::get_options(Self) -> RequestOptions?
 pub fn Request::get_path_with_query(Self) -> String?
 pub fn Request::get_scheme(Self) -> Scheme?
-#deprecated
-pub fn Request::inner(Self) -> Int
-pub fn Request::new(Fields, @ffi.StreamReader[Byte]?, @ffi.FutureReader[Result[Fields?, ErrorCode]], RequestOptions?) -> (Self, @ffi.FutureReader[Result[Unit, ErrorCode]])
+pub fn Request::new(Fields, @async-core.Stream[Byte]?, @async-core.Future[Result[Fields?, ErrorCode]], RequestOptions?) -> (Self, @async-core.Future[Result[Unit, ErrorCode]])
 pub fn Request::set_authority(Self, String?) -> Result[Unit, Unit]
 pub fn Request::set_method(Self, Method) -> Result[Unit, Unit]
 pub fn Request::set_path_with_query(Self, String?) -> Result[Unit, Unit]
 pub fn Request::set_scheme(Self, Scheme?) -> Result[Unit, Unit]
-pub impl Eq for Request
-pub impl Show for Request
 
-pub(all) struct RequestOptions(Int)
+pub(all) struct RequestOptions(Int32)
 pub fn RequestOptions::clone(Self) -> Self
 pub fn RequestOptions::drop(Self) -> Unit
 pub fn RequestOptions::get_between_bytes_timeout(Self) -> UInt64?
 pub fn RequestOptions::get_connect_timeout(Self) -> UInt64?
 pub fn RequestOptions::get_first_byte_timeout(Self) -> UInt64?
-#deprecated
-pub fn RequestOptions::inner(Self) -> Int
 pub fn RequestOptions::request_options() -> Self
 pub fn RequestOptions::set_between_bytes_timeout(Self, UInt64?) -> Result[Unit, RequestOptionsError]
 pub fn RequestOptions::set_connect_timeout(Self, UInt64?) -> Result[Unit, RequestOptionsError]
 pub fn RequestOptions::set_first_byte_timeout(Self, UInt64?) -> Result[Unit, RequestOptionsError]
-pub impl Eq for RequestOptions
-pub impl Show for RequestOptions
 
-pub(all) struct Response(Int)
-pub fn Response::consume_body(Self, @ffi.FutureReader[Result[Unit, ErrorCode]]) -> (@ffi.StreamReader[Byte], @ffi.FutureReader[Result[Fields?, ErrorCode]])
+pub(all) enum RequestOptionsError {
+  NotSupported
+  Immutable
+}
+
+pub(all) struct Response(Int32)
+pub fn Response::consume_body(Self, @async-core.Future[Result[Unit, ErrorCode]]) -> (@async-core.Stream[Byte], @async-core.Future[Result[Fields?, ErrorCode]])
 pub fn Response::drop(Self) -> Unit
 pub fn Response::get_headers(Self) -> Fields
-pub fn Response::get_status_code(Self) -> UInt
-#deprecated
-pub fn Response::inner(Self) -> Int
-pub fn Response::new(Fields, @ffi.StreamReader[Byte]?, @ffi.FutureReader[Result[Fields?, ErrorCode]]) -> (Self, @ffi.FutureReader[Result[Unit, ErrorCode]])
-pub fn Response::set_status_code(Self, UInt) -> Result[Unit, Unit]
-pub impl Eq for Response
-pub impl Show for Response
+pub fn Response::get_status_code(Self) -> UInt32
+pub fn Response::new(Fields, @async-core.Stream[Byte]?, @async-core.Future[Result[Fields?, ErrorCode]]) -> (Self, @async-core.Future[Result[Unit, ErrorCode]])
+pub fn Response::set_status_code(Self, UInt32) -> Result[Unit, Unit]
 
 pub(all) enum Scheme {
   Http
   Https
   Other(String)
 }
-pub impl Eq for Scheme
-pub impl Show for Scheme
 
 pub(all) struct TlsAlertReceivedPayload {
   alert_id : Byte?
   alert_message : String?
 }
-pub impl Eq for TlsAlertReceivedPayload
-pub impl Show for TlsAlertReceivedPayload
 
 // Type aliases
 
 // Traits
-

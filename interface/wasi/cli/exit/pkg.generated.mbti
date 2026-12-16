@@ -1,5 +1,5 @@
-// Generated using `moon info`, DON'T EDIT IT
-package "peter-jerry-ye/demo/interface/wasi/cli/exit"
+// Generated file, DON'T EDIT IT
+package "moonbit-community/async_wasi_cli/interface/wasi/cli/exit"
 
 // Values
 pub fn exit(Result[Unit, Unit]) -> Unit
@@ -11,4 +11,3 @@ pub fn exit(Result[Unit, Unit]) -> Unit
 // Type aliases
 
 // Traits
-

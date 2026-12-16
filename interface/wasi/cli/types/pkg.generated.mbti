@@ -1,22 +1,19 @@
-// Generated using `moon info`, DON'T EDIT IT
-package "peter-jerry-ye/demo/interface/wasi/cli/types"
+// Generated file, DON'T EDIT IT
+package "moonbit-community/async_wasi_cli/interface/wasi/cli/types"
 
 // Values
 
 // Errors
-pub(all) suberror ErrorCode {
+
+// Types and methods
+pub(all) enum ErrorCode {
   IO
   ILLEGAL_BYTE_SEQUENCE
   PIPE
 }
-pub fn ErrorCode::from(Int) -> Self
-pub fn ErrorCode::ordinal(Self) -> Int
-pub impl Eq for ErrorCode
-pub impl Show for ErrorCode
-
-// Types and methods
+pub fn ErrorCode::from(Int32) -> Self
+pub fn ErrorCode::ordinal(Self) -> Int32
 
 // Type aliases
 
 // Traits
-

@@ -1,0 +1,5 @@
+import {
+  "moonbit-community/async_wasi_cli/interface/wasi/cli/terminal-input",
+}
+
+warnings = "-44"
