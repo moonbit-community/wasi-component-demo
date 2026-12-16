@@ -1,0 +1,17 @@
+// Generated file, DON'T EDIT IT
+package "moonbit-community/async_wasi_cli/interface/wasi/cli/terminal-stderr"
+
+import {
+  "moonbit-community/async_wasi_cli/interface/wasi/cli/terminal-output",
+}
+
+// Values
+pub fn get_terminal_stderr() -> @terminal-output.TerminalOutput?
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

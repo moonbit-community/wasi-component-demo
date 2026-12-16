@@ -1,0 +1,19 @@
+// Generated file, DON'T EDIT IT
+package "moonbit-community/async_wasi_cli/interface/wasi/clocks/system-clock"
+
+// Values
+pub fn get_resolution() -> UInt64
+
+pub fn now() -> Instant
+
+// Errors
+
+// Types and methods
+pub(all) struct Instant {
+  seconds : Int64
+  nanoseconds : UInt32
+}
+
+// Type aliases
+
+// Traits

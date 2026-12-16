@@ -1,0 +1,25 @@
+// Generated file, DON'T EDIT IT
+package "moonbit-community/async_wasi_cli/interface/wasi/sockets/ip-name-lookup"
+
+import {
+  "moonbit-community/async_wasi_cli/interface/wasi/sockets/types",
+}
+
+// Values
+pub async fn resolve_addresses(String) -> Result[Array[@types.IpAddress], ErrorCode]
+
+// Errors
+
+// Types and methods
+pub(all) enum ErrorCode {
+  AccessDenied
+  InvalidArgument
+  NameUnresolvable
+  TemporaryResolverFailure
+  PermanentResolverFailure
+  Other(String?)
+}
+
+// Type aliases
+
+// Traits

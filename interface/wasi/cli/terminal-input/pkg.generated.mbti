@@ -1,0 +1,14 @@
+// Generated file, DON'T EDIT IT
+package "moonbit-community/async_wasi_cli/interface/wasi/cli/terminal-input"
+
+// Values
+
+// Errors
+
+// Types and methods
+pub(all) struct TerminalInput(Int32)
+pub fn TerminalInput::drop(Self) -> Unit
+
+// Type aliases
+
+// Traits

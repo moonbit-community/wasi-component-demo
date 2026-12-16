@@ -1,0 +1,13 @@
+// Generated file, DON'T EDIT IT
+package "moonbit-community/async_wasi_cli/interface/wasi/random/insecure-seed"
+
+// Values
+pub fn get_insecure_seed() -> (UInt64, UInt64)
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

@@ -1,15 +1,13 @@
-// Generated using `moon info`, DON'T EDIT IT
-package "peter-jerry-ye/demo/interface/wasi/cli/stderr"
+// Generated file, DON'T EDIT IT
+package "moonbit-community/async_wasi_cli/interface/wasi/cli/stderr"
 
-import(
-  "peter-jerry-ye/demo/ffi"
-  "peter-jerry-ye/demo/interface/wasi/cli/types"
-)
+import {
+  "moonbit-community/async_wasi_cli/async-core",
+  "moonbit-community/async_wasi_cli/interface/wasi/cli/types",
+}
 
 // Values
-pub let static_ffi_stream_reader_byte_stream_table : @ffi.StreamVTable[Byte]
-
-pub async fn write_via_stream(@ffi.StreamReader[Byte]) -> Result[Unit, @types.ErrorCode]
+pub fn write_via_stream(@async-core.Stream[Byte]) -> @async-core.Future[Result[Unit, @types.ErrorCode]]
 
 // Errors
 
@@ -18,4 +16,3 @@ pub async fn write_via_stream(@ffi.StreamReader[Byte]) -> Result[Unit, @types.Er
 // Type aliases
 
 // Traits
-

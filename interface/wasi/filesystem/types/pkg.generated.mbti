@@ -1,61 +1,14 @@
-// Generated using `moon info`, DON'T EDIT IT
-package "peter-jerry-ye/demo/interface/wasi/filesystem/types"
+// Generated file, DON'T EDIT IT
+package "moonbit-community/async_wasi_cli/interface/wasi/filesystem/types"
 
-import(
-  "peter-jerry-ye/demo/ffi"
-  "peter-jerry-ye/demo/interface/wasi/clocks/wallClock"
-)
+import {
+  "moonbit-community/async_wasi_cli/async-core",
+  "moonbit-community/async_wasi_cli/interface/wasi/clocks/system-clock",
+}
 
 // Values
-pub let static_ffi_future_reader_result_unit_error_code_future_table : @ffi.FutureVTable[Result[Unit, ErrorCode]]
-
-pub let static_ffi_stream_reader_byte_stream_table : @ffi.StreamVTable[Byte]
-
-pub let static_ffi_stream_reader_directory_entry_stream_table : @ffi.StreamVTable[DirectoryEntry]
 
 // Errors
-pub(all) suberror ErrorCode {
-  ACCESS
-  ALREADY
-  BAD_DESCRIPTOR
-  BUSY
-  DEADLOCK
-  QUOTA
-  EXIST
-  FILE_TOO_LARGE
-  ILLEGAL_BYTE_SEQUENCE
-  IN_PROGRESS
-  INTERRUPTED
-  INVALID
-  IO
-  IS_DIRECTORY
-  LOOP
-  TOO_MANY_LINKS
-  MESSAGE_SIZE
-  NAME_TOO_LONG
-  NO_DEVICE
-  NO_ENTRY
-  NO_LOCK
-  INSUFFICIENT_MEMORY
-  INSUFFICIENT_SPACE
-  NOT_DIRECTORY
-  NOT_EMPTY
-  NOT_RECOVERABLE
-  UNSUPPORTED
-  NO_TTY
-  NO_SUCH_DEVICE
-  OVERFLOW
-  NOT_PERMITTED
-  PIPE
-  READ_ONLY
-  INVALID_SEEK
-  TEXT_FILE_BUSY
-  CROSS_DEVICE
-}
-pub fn ErrorCode::from(Int) -> Self
-pub fn ErrorCode::ordinal(Self) -> Int
-pub impl Eq for ErrorCode
-pub impl Show for ErrorCode
 
 // Types and methods
 pub(all) enum Advice {
@@ -66,27 +19,23 @@ pub(all) enum Advice {
   DONT_NEED
   NO_REUSE
 }
-pub fn Advice::from(Int) -> Self
-pub fn Advice::ordinal(Self) -> Int
-pub impl Eq for Advice
-pub impl Show for Advice
+pub fn Advice::from(Int32) -> Self
+pub fn Advice::ordinal(Self) -> Int32
 
-pub(all) struct Descriptor(Int)
+pub(all) struct Descriptor(Int32)
 pub async fn Descriptor::advise(Self, UInt64, UInt64, Advice) -> Result[Unit, ErrorCode]
-pub async fn Descriptor::append_via_stream(Self, @ffi.StreamReader[Byte]) -> Result[Unit, ErrorCode]
+pub fn Descriptor::append_via_stream(Self, @async-core.Stream[Byte]) -> @async-core.Future[Result[Unit, ErrorCode]]
 pub async fn Descriptor::create_directory_at(Self, String) -> Result[Unit, ErrorCode]
 pub fn Descriptor::drop(Self) -> Unit
 pub async fn Descriptor::get_flags(Self) -> Result[DescriptorFlags, ErrorCode]
 pub async fn Descriptor::get_type(Self) -> Result[DescriptorType, ErrorCode]
-#deprecated
-pub fn Descriptor::inner(Self) -> Int
 pub async fn Descriptor::is_same_object(Self, Self) -> Bool
 pub async fn Descriptor::link_at(Self, PathFlags, String, Self, String) -> Result[Unit, ErrorCode]
 pub async fn Descriptor::metadata_hash(Self) -> Result[MetadataHashValue, ErrorCode]
 pub async fn Descriptor::metadata_hash_at(Self, PathFlags, String) -> Result[MetadataHashValue, ErrorCode]
 pub async fn Descriptor::open_at(Self, PathFlags, String, OpenFlags, DescriptorFlags) -> Result[Self, ErrorCode]
-pub async fn Descriptor::read_directory(Self) -> (@ffi.StreamReader[DirectoryEntry], @ffi.FutureReader[Result[Unit, ErrorCode]])
-pub fn Descriptor::read_via_stream(Self, UInt64) -> (@ffi.StreamReader[Byte], @ffi.FutureReader[Result[Unit, ErrorCode]])
+pub fn Descriptor::read_directory(Self) -> (@async-core.Stream[DirectoryEntry], @async-core.Future[Result[Unit, ErrorCode]])
+pub fn Descriptor::read_via_stream(Self, UInt64) -> (@async-core.Stream[Byte], @async-core.Future[Result[Unit, ErrorCode]])
 pub async fn Descriptor::readlink_at(Self, String) -> Result[String, ErrorCode]
 pub async fn Descriptor::remove_directory_at(Self, String) -> Result[Unit, ErrorCode]
 pub async fn Descriptor::rename_at(Self, String, Self, String) -> Result[Unit, ErrorCode]
@@ -99,19 +48,13 @@ pub async fn Descriptor::symlink_at(Self, String, String) -> Result[Unit, ErrorC
 pub async fn Descriptor::sync(Self) -> Result[Unit, ErrorCode]
 pub async fn Descriptor::sync_data(Self) -> Result[Unit, ErrorCode]
 pub async fn Descriptor::unlink_file_at(Self, String) -> Result[Unit, ErrorCode]
-pub async fn Descriptor::write_via_stream(Self, @ffi.StreamReader[Byte], UInt64) -> Result[Unit, ErrorCode]
-pub impl Eq for Descriptor
-pub impl Show for Descriptor
+pub fn Descriptor::write_via_stream(Self, @async-core.Stream[Byte], UInt64) -> @async-core.Future[Result[Unit, ErrorCode]]
 
 pub(all) struct DescriptorFlags(Byte)
 pub fn DescriptorFlags::default() -> Self
-#deprecated
-pub fn DescriptorFlags::inner(Self) -> Byte
 pub fn DescriptorFlags::is_set(Self, DescriptorFlagsFlag) -> Bool
 pub fn DescriptorFlags::set(Self, DescriptorFlagsFlag) -> Self
 pub fn DescriptorFlags::unset(Self, DescriptorFlagsFlag) -> Self
-pub impl Eq for DescriptorFlags
-pub impl Show for DescriptorFlags
 
 pub(all) enum DescriptorFlagsFlag {
   READ
@@ -126,59 +69,83 @@ pub(all) struct DescriptorStat {
   type_ : DescriptorType
   link_count : UInt64
   size : UInt64
-  data_access_timestamp : @wallClock.Datetime?
-  data_modification_timestamp : @wallClock.Datetime?
-  status_change_timestamp : @wallClock.Datetime?
+  data_access_timestamp : @system-clock.Instant?
+  data_modification_timestamp : @system-clock.Instant?
+  status_change_timestamp : @system-clock.Instant?
 }
-pub impl Eq for DescriptorStat
-pub impl Show for DescriptorStat
 
 pub(all) enum DescriptorType {
-  UNKNOWN
-  BLOCK_DEVICE
-  CHARACTER_DEVICE
-  DIRECTORY
-  FIFO
-  SYMBOLIC_LINK
-  REGULAR_FILE
-  SOCKET
+  BlockDevice
+  CharacterDevice
+  Directory
+  Fifo
+  SymbolicLink
+  RegularFile
+  Socket
+  Other(String?)
 }
-pub fn DescriptorType::from(Int) -> Self
-pub fn DescriptorType::ordinal(Self) -> Int
-pub impl Eq for DescriptorType
-pub impl Show for DescriptorType
 
 pub(all) struct DirectoryEntry {
   type_ : DescriptorType
   name : String
 }
-pub impl Eq for DirectoryEntry
-pub impl Show for DirectoryEntry
+
+pub(all) enum ErrorCode {
+  Access
+  Already
+  BadDescriptor
+  Busy
+  Deadlock
+  Quota
+  Exist
+  FileTooLarge
+  IllegalByteSequence
+  InProgress
+  Interrupted
+  Invalid
+  Io
+  IsDirectory
+  Loop
+  TooManyLinks
+  MessageSize
+  NameTooLong
+  NoDevice
+  NoEntry
+  NoLock
+  InsufficientMemory
+  InsufficientSpace
+  NotDirectory
+  NotEmpty
+  NotRecoverable
+  Unsupported
+  NoTty
+  NoSuchDevice
+  Overflow
+  NotPermitted
+  Pipe
+  ReadOnly
+  InvalidSeek
+  TextFileBusy
+  CrossDevice
+  Other(String?)
+}
 
 pub(all) struct MetadataHashValue {
   lower : UInt64
   upper : UInt64
 }
-pub impl Eq for MetadataHashValue
-pub impl Show for MetadataHashValue
 
 pub(all) enum NewTimestamp {
   NoChange
   Now
-  Timestamp(@wallClock.Datetime)
+  Timestamp(@system-clock.Instant)
 }
-pub impl Eq for NewTimestamp
-pub impl Show for NewTimestamp
 
 pub(all) struct OpenFlags(Byte)
 pub fn OpenFlags::default() -> Self
-#deprecated
-pub fn OpenFlags::inner(Self) -> Byte
 pub fn OpenFlags::is_set(Self, OpenFlagsFlag) -> Bool
 pub fn OpenFlags::set(Self, OpenFlagsFlag) -> Self
 pub fn OpenFlags::unset(Self, OpenFlagsFlag) -> Self
-pub impl Eq for OpenFlags
-pub impl Show for OpenFlags
 
 pub(all) enum OpenFlagsFlag {
   CREATE
@@ -189,13 +156,9 @@ pub(all) enum OpenFlagsFlag {
 
 pub(all) struct PathFlags(Byte)
 pub fn PathFlags::default() -> Self
-#deprecated
-pub fn PathFlags::inner(Self) -> Byte
 pub fn PathFlags::is_set(Self, PathFlagsFlag) -> Bool
 pub fn PathFlags::set(Self, PathFlagsFlag) -> Self
 pub fn PathFlags::unset(Self, PathFlagsFlag) -> Self
-pub impl Eq for PathFlags
-pub impl Show for PathFlags
 
 pub(all) enum PathFlagsFlag {
   SYMLINK_FOLLOW
@@ -204,4 +167,3 @@ pub(all) enum PathFlagsFlag {
 // Type aliases
 
 // Traits
-

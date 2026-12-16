@@ -1,5 +1,5 @@
-// Generated using `moon info`, DON'T EDIT IT
-package "peter-jerry-ye/demo/world/cli"
+// Generated file, DON'T EDIT IT
+package "moonbit-community/async_wasi_cli/world/cli"
 
 // Values
 
@@ -10,4 +10,3 @@ package "peter-jerry-ye/demo/world/cli"
 // Type aliases
 
 // Traits
-

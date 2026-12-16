@@ -1,0 +1,5 @@
+import {
+  "moonbit-community/async_wasi_cli/interface/wasi/filesystem/types",
+}
+
+warnings = "-44"

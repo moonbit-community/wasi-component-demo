@@ -1,80 +1,63 @@
-// Generated using `moon info`, DON'T EDIT IT
-package "peter-jerry-ye/demo/interface/wasi/sockets/types"
+// Generated file, DON'T EDIT IT
+package "moonbit-community/async_wasi_cli/interface/wasi/sockets/types"
 
-import(
-  "peter-jerry-ye/demo/ffi"
-)
+import {
+  "moonbit-community/async_wasi_cli/async-core",
+}
 
 // Values
-pub let static_ffi_future_reader_result_unit_error_code_future_table : @ffi.FutureVTable[Result[Unit, ErrorCode]]
-
-pub let static_ffi_stream_reader_byte_stream_table : @ffi.StreamVTable[Byte]
-
-pub let static_ffi_stream_reader_tcp_socket_stream_table : @ffi.StreamVTable[TcpSocket]
 
 // Errors
-pub(all) suberror ErrorCode {
-  UNKNOWN
-  ACCESS_DENIED
-  NOT_SUPPORTED
-  INVALID_ARGUMENT
-  OUT_OF_MEMORY
-  TIMEOUT
-  INVALID_STATE
-  ADDRESS_NOT_BINDABLE
-  ADDRESS_IN_USE
-  REMOTE_UNREACHABLE
-  CONNECTION_REFUSED
-  CONNECTION_RESET
-  CONNECTION_ABORTED
-  DATAGRAM_TOO_LARGE
-}
-pub fn ErrorCode::from(Int) -> Self
-pub fn ErrorCode::ordinal(Self) -> Int
-pub impl Eq for ErrorCode
-pub impl Show for ErrorCode
 
 // Types and methods
+pub(all) enum ErrorCode {
+  AccessDenied
+  NotSupported
+  InvalidArgument
+  OutOfMemory
+  Timeout
+  InvalidState
+  AddressNotBindable
+  AddressInUse
+  RemoteUnreachable
+  ConnectionRefused
+  ConnectionBroken
+  ConnectionReset
+  ConnectionAborted
+  DatagramTooLarge
+  Other(String?)
+}
+
 pub(all) enum IpAddress {
   Ipv4((Byte, Byte, Byte, Byte))
-  Ipv6((UInt, UInt, UInt, UInt, UInt, UInt, UInt, UInt))
+  Ipv6((UInt32, UInt32, UInt32, UInt32, UInt32, UInt32, UInt32, UInt32))
 }
-pub impl Eq for IpAddress
-pub impl Show for IpAddress
 
 pub(all) enum IpAddressFamily {
   IPV4
   IPV6
 }
-pub fn IpAddressFamily::from(Int) -> Self
-pub fn IpAddressFamily::ordinal(Self) -> Int
-pub impl Eq for IpAddressFamily
-pub impl Show for IpAddressFamily
+pub fn IpAddressFamily::from(Int32) -> Self
+pub fn IpAddressFamily::ordinal(Self) -> Int32
 
 pub(all) enum IpSocketAddress {
   Ipv4(Ipv4SocketAddress)
   Ipv6(Ipv6SocketAddress)
 }
-pub impl Eq for IpSocketAddress
-pub impl Show for IpSocketAddress
 
 pub(all) struct Ipv4SocketAddress {
-  port : UInt
+  port : UInt32
   address : (Byte, Byte, Byte, Byte)
 }
-pub impl Eq for Ipv4SocketAddress
-pub impl Show for Ipv4SocketAddress
 
 pub(all) struct Ipv6SocketAddress {
-  port : UInt
-  flow_info : UInt
-  address : (UInt, UInt, UInt, UInt, UInt, UInt, UInt, UInt)
-  scope_id : UInt
+  port : UInt32
+  flow_info : UInt32
+  address : (UInt32, UInt32, UInt32, UInt32, UInt32, UInt32, UInt32, UInt32)
+  scope_id : UInt32
 }
-pub impl Eq for Ipv6SocketAddress
-pub impl Show for Ipv6SocketAddress
 
-pub(all) struct TcpSocket(Int)
+pub(all) struct TcpSocket(Int32)
 pub fn TcpSocket::bind(Self, IpSocketAddress) -> Result[Unit, ErrorCode]
 pub async fn TcpSocket::connect(Self, IpSocketAddress) -> Result[Unit, ErrorCode]
 pub fn TcpSocket::create(IpAddressFamily) -> Result[Self, ErrorCode]
@@ -82,7 +65,7 @@ pub fn TcpSocket::drop(Self) -> Unit
 pub fn TcpSocket::get_address_family(Self) -> IpAddressFamily
 pub fn TcpSocket::get_hop_limit(Self) -> Result[Byte, ErrorCode]
 pub fn TcpSocket::get_is_listening(Self) -> Bool
-pub fn TcpSocket::get_keep_alive_count(Self) -> Result[UInt, ErrorCode]
+pub fn TcpSocket::get_keep_alive_count(Self) -> Result[UInt32, ErrorCode]
 pub fn TcpSocket::get_keep_alive_enabled(Self) -> Result[Bool, ErrorCode]
 pub fn TcpSocket::get_keep_alive_idle_time(Self) -> Result[UInt64, ErrorCode]
 pub fn TcpSocket::get_keep_alive_interval(Self) -> Result[UInt64, ErrorCode]
@@ -90,23 +73,19 @@ pub fn TcpSocket::get_local_address(Self) -> Result[IpSocketAddress, ErrorCode]
 pub fn TcpSocket::get_receive_buffer_size(Self) -> Result[UInt64, ErrorCode]
 pub fn TcpSocket::get_remote_address(Self) -> Result[IpSocketAddress, ErrorCode]
 pub fn TcpSocket::get_send_buffer_size(Self) -> Result[UInt64, ErrorCode]
-#deprecated
-pub fn TcpSocket::inner(Self) -> Int
-pub fn TcpSocket::listen(Self) -> Result[@ffi.StreamReader[Self], ErrorCode]
-pub fn TcpSocket::receive(Self) -> (@ffi.StreamReader[Byte], @ffi.FutureReader[Result[Unit, ErrorCode]])
-pub async fn TcpSocket::send(Self, @ffi.StreamReader[Byte]) -> Result[Unit, ErrorCode]
+pub fn TcpSocket::listen(Self) -> Result[@async-core.Stream[Self], ErrorCode]
+pub fn TcpSocket::receive(Self) -> (@async-core.Stream[Byte], @async-core.Future[Result[Unit, ErrorCode]])
+pub fn TcpSocket::send(Self, @async-core.Stream[Byte]) -> @async-core.Future[Result[Unit, ErrorCode]]
 pub fn TcpSocket::set_hop_limit(Self, Byte) -> Result[Unit, ErrorCode]
-pub fn TcpSocket::set_keep_alive_count(Self, UInt) -> Result[Unit, ErrorCode]
+pub fn TcpSocket::set_keep_alive_count(Self, UInt32) -> Result[Unit, ErrorCode]
 pub fn TcpSocket::set_keep_alive_enabled(Self, Bool) -> Result[Unit, ErrorCode]
 pub fn TcpSocket::set_keep_alive_idle_time(Self, UInt64) -> Result[Unit, ErrorCode]
 pub fn TcpSocket::set_keep_alive_interval(Self, UInt64) -> Result[Unit, ErrorCode]
 pub fn TcpSocket::set_listen_backlog_size(Self, UInt64) -> Result[Unit, ErrorCode]
 pub fn TcpSocket::set_receive_buffer_size(Self, UInt64) -> Result[Unit, ErrorCode]
 pub fn TcpSocket::set_send_buffer_size(Self, UInt64) -> Result[Unit, ErrorCode]
-pub impl Eq for TcpSocket
-pub impl Show for TcpSocket
 
-pub(all) struct UdpSocket(Int)
+pub(all) struct UdpSocket(Int32)
 pub fn UdpSocket::bind(Self, IpSocketAddress) -> Result[Unit, ErrorCode]
 pub fn UdpSocket::connect(Self, IpSocketAddress) -> Result[Unit, ErrorCode]
 pub fn UdpSocket::create(IpAddressFamily) -> Result[Self, ErrorCode]
@@ -118,17 +97,12 @@ pub fn UdpSocket::get_receive_buffer_size(Self) -> Result[UInt64, ErrorCode]
 pub fn UdpSocket::get_remote_address(Self) -> Result[IpSocketAddress, ErrorCode]
 pub fn UdpSocket::get_send_buffer_size(Self) -> Result[UInt64, ErrorCode]
 pub fn UdpSocket::get_unicast_hop_limit(Self) -> Result[Byte, ErrorCode]
-#deprecated
-pub fn UdpSocket::inner(Self) -> Int
 pub async fn UdpSocket::receive(Self) -> Result[(FixedArray[Byte], IpSocketAddress), ErrorCode]
 pub async fn UdpSocket::send(Self, FixedArray[Byte], IpSocketAddress?) -> Result[Unit, ErrorCode]
 pub fn UdpSocket::set_receive_buffer_size(Self, UInt64) -> Result[Unit, ErrorCode]
 pub fn UdpSocket::set_send_buffer_size(Self, UInt64) -> Result[Unit, ErrorCode]
 pub fn UdpSocket::set_unicast_hop_limit(Self, Byte) -> Result[Unit, ErrorCode]
-pub impl Eq for UdpSocket
-pub impl Show for UdpSocket
 
 // Type aliases
 
 // Traits
-

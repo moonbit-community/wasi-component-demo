@@ -1,0 +1,8 @@
+import {
+  "moonbit-community/async_wasi_cli/async-core",
+  "moonbit-community/async_wasi_cli/interface/wasi/sockets/types",
+}
+
+warnings = "-44"
+
+supported_targets = "wasm"

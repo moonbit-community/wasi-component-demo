@@ -1,5 +1,5 @@
-// Generated using `moon info`, DON'T EDIT IT
-package "peter-jerry-ye/demo/interface/wasi/random/random"
+// Generated file, DON'T EDIT IT
+package "moonbit-community/async_wasi_cli/interface/wasi/random/random"
 
 // Values
 pub fn get_random_bytes(UInt64) -> FixedArray[Byte]
@@ -13,4 +13,3 @@ pub fn get_random_u64() -> UInt64
 // Type aliases
 
 // Traits
-
